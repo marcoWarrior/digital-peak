@@ -38,6 +38,10 @@ document.querySelectorAll('a[data-target]').forEach(link => {
     if (!target) return;
     e.preventDefault();
     closeMenu();
+    // Se il link porta al form contatti, salviamo la pagina sorgente
+    if (target === '#contact') {
+      sessionStorage.setItem('dp_source_page', window.location.href);
+    }
     const section = document.querySelector(target);
     if (section) {
       section.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -45,6 +49,13 @@ document.querySelectorAll('a[data-target]').forEach(link => {
       // Siamo su una sottopagina: torna all'index con l'ancora
       window.location.href = '../index.html' + target;
     }
+  });
+});
+
+// Salva anche quando l'utente arriva da una sottopagina con un link href diretto a #contact
+document.querySelectorAll('a[href*="#contact"], a[href="../index.html#contact"]').forEach(link => {
+  link.addEventListener('click', () => {
+    sessionStorage.setItem('dp_source_page', window.location.href);
   });
 });
 
@@ -121,7 +132,7 @@ if (contactForm) {
 
     const data = Object.fromEntries(new FormData(contactForm).entries());
     data.lang = lang;
-    data.page_url = window.location.href; // URL della pagina in cui si trovava l'utente
+    data.page_url = sessionStorage.getItem('dp_source_page') || document.referrer || window.location.href;
 
     try {
       const response = await fetch('/api/contact', {
