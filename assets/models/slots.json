@@ -1,0 +1,38 @@
+{
+  "surfer": {
+    "enabled": true,
+    "targetHeight": 1.72,
+    "scale": 1.0,
+    "rotYDeg": 0,
+    "offsetY": 0.16,
+    "includesBoard": false
+  },
+  "robot": {
+    "enabled": true,
+    "targetHeight": 4.2,
+    "scale": 1.0,
+    "rotYDeg": 0,
+    "offsetY": 0.0
+  },
+  "cart": {
+    "enabled": true,
+    "targetHeight": 4.0,
+    "scale": 1.0,
+    "rotYDeg": 25,
+    "offsetY": 0.0
+  },
+  "boat": {
+    "enabled": true,
+    "targetSize": 5.6,
+    "scale": 1.0,
+    "rotYDeg": 0,
+    "offsetY": -0.1
+  },
+  "lighthouse": {
+    "enabled": true,
+    "targetHeight": 16.5,
+    "scale": 1.0,
+    "rotYDeg": 0,
+    "offsetY": 0.0
+  }
+}

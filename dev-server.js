@@ -22,7 +22,12 @@ const MIME_TYPES = {
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
-  '.txt': 'text/plain; charset=utf-8'
+  '.txt': 'text/plain; charset=utf-8',
+  '.mp3': 'audio/mpeg',
+  '.glb': 'model/gltf-binary',
+  '.gltf': 'model/gltf+json',
+  '.bin': 'application/octet-stream',
+  '.wasm': 'application/wasm'
 };
 
 const server = http.createServer((req, res) => {
@@ -73,9 +78,10 @@ const server = http.createServer((req, res) => {
       const contentType = MIME_TYPES[ext] || 'application/octet-stream';
       res.writeHead(200, {
         'Content-Type': contentType,
+        'Content-Length': data.length,
         'Cache-Control': 'no-store'
       });
-      res.end(data);
+      res.end(req.method === 'HEAD' ? undefined : data);
     });
   });
 });
@@ -83,10 +89,8 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, HOST, () => {
   console.log('\n  Digital Peak — Server locale attivo');
   console.log('  ──────────────────────────────────────────────────────────');
-  console.log(`  Versione A (Premium Corporate): http://localhost:${PORT}/?design=A`);
-  console.log(`  Versione B (Modern Digital):    http://localhost:${PORT}/?design=B`);
-  console.log(`  Versione C (Editorial Luxury):  http://localhost:${PORT}/?design=C`);
+  console.log(`  Versione A (Sunny Coast LowPoly): http://localhost:${PORT}/?design=A`);
+  console.log(`  Versione B (Golden Coast PBR):    http://localhost:${PORT}/?design=B`);
   console.log(`  Versione D (Peak Run 3D Surf):  http://localhost:${PORT}/?design=D`);
-  console.log(`  Selettore varianti (opzionale): http://localhost:${PORT}/selector.html`);
   console.log('  Premi Ctrl+C per fermare il server.\n');
 });

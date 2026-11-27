@@ -586,26 +586,29 @@ void main(){
   fragColor = vec4(col, 1.0);
 }`;
 
-  function compile(gl, type, src) {
-    const sh = gl.createShader(type);
-    gl.shaderSource(sh, src);
-    gl.compileShader(sh);
-    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-      const log = gl.getShaderInfoLog(sh);
-      gl.deleteShader(sh);
-      throw new Error('Shader compile error: ' + log);
-    }
-    return sh;
-  }
-
-  function program(gl, vs, fs) {
+  // Compilazione in due fasi: beginProgram avvia compile+link senza bloccare,
+  // finishProgram verifica gli esiti. Con KHR_parallel_shader_compile il thread
+  // principale resta libero (il preloader si anima) mentre il driver compila.
+  function beginProgram(gl, vs, fs) {
+    const v = gl.createShader(gl.VERTEX_SHADER);
+    gl.shaderSource(v, vs);
+    gl.compileShader(v);
+    const f = gl.createShader(gl.FRAGMENT_SHADER);
+    gl.shaderSource(f, fs);
+    gl.compileShader(f);
     const p = gl.createProgram();
-    gl.attachShader(p, compile(gl, gl.VERTEX_SHADER, vs));
-    gl.attachShader(p, compile(gl, gl.FRAGMENT_SHADER, fs));
+    gl.attachShader(p, v);
+    gl.attachShader(p, f);
     gl.bindAttribLocation(p, 0, 'aPos');
     gl.linkProgram(p);
+    return { p, v, f };
+  }
+
+  function finishProgram(gl, h) {
+    const { p, v, f } = h;
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
-      throw new Error('Program link error: ' + gl.getProgramInfoLog(p));
+      throw new Error('Shader error: vertex[' + gl.getShaderInfoLog(v) + '] fragment[' +
+        gl.getShaderInfoLog(f) + '] program[' + gl.getProgramInfoLog(p) + ']');
     }
     const uniforms = {};
     const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
@@ -629,13 +632,14 @@ void main(){
       this.onLost = null;
     }
 
-    init() {
+    init(onReady) {
       const gl = this.canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
       if (!gl) return false;
       this.gl = gl;
+      let sceneH, postH;
       try {
-        this.scene = program(gl, VERT, SCENE);
-        this.post = program(gl, VERT, POST);
+        sceneH = beginProgram(gl, VERT, SCENE);
+        postH = beginProgram(gl, VERT, POST);
       } catch (err) {
         console.warn('[DP World]', err.message);
         return false;
@@ -657,9 +661,36 @@ void main(){
         if (this.onLost) this.onLost();
       });
 
-      this.resize();
-      this.ok = !!this.fb;
-      return this.ok;
+      const finish = () => {
+        try {
+          this.scene = finishProgram(gl, sceneH);
+          this.post = finishProgram(gl, postH);
+        } catch (err) {
+          console.warn('[DP World]', err.message);
+          if (onReady) onReady(false);
+          return;
+        }
+        this.resize();
+        this.ok = !!this.fb;
+        if (onReady) onReady(this.ok);
+      };
+
+      const ext = gl.getExtension('KHR_parallel_shader_compile');
+      if (!ext) {
+        finish();
+        return this.ok;
+      }
+      const poll = () => {
+        if (gl.isContextLost()) { if (onReady) onReady(false); return; }
+        if (gl.getProgramParameter(sceneH.p, ext.COMPLETION_STATUS_KHR) &&
+            gl.getProgramParameter(postH.p, ext.COMPLETION_STATUS_KHR)) {
+          finish();
+        } else {
+          global.requestAnimationFrame(poll);
+        }
+      };
+      global.requestAnimationFrame(poll);
+      return true;
     }
 
     allocTarget(w, h) {
@@ -707,7 +738,7 @@ void main(){
     }
 
     adapt(dtMs) {
-      if (!this.opts.adaptive) return;
+      if (!this.ok || !this.opts.adaptive) return;
       this.frameEma += (Math.min(dtMs, 100) - this.frameEma) * 0.06;
       this.adaptTimer += dtMs;
       if (this.adaptTimer < 1400) return;

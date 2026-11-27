@@ -16,6 +16,36 @@
     return out;
   }
 
+  // ── Preloader (markup statico #dpPreloader in ogni pagina) ──
+  let preValue = 0;
+  function setPreloadProgress(v) {
+    preValue = Math.max(preValue, Math.min(100, v));
+    const fill = doc.getElementById('dpPreFill');
+    const pct = doc.getElementById('dpPrePct');
+    if (fill) fill.style.transform = 'scaleX(' + (preValue / 100).toFixed(3) + ')';
+    if (pct) pct.textContent = Math.round(preValue) + '%';
+  }
+  function dismissPreloader() {
+    const el = doc.getElementById('dpPreloader');
+    if (!el || el.classList.contains('is-done')) return;
+    setPreloadProgress(100);
+    // due frame di margine: il primo frame WebGL è già a schermo quando svanisce
+    global.requestAnimationFrame(() => global.requestAnimationFrame(() => {
+      el.classList.add('is-done');
+      global.setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 650);
+    }));
+  }
+  // Avanza piano verso il 90% mentre il driver compila gli shader
+  function creepPreloader() {
+    const step = () => {
+      const el = doc.getElementById('dpPreloader');
+      if (!el || el.classList.contains('is-done')) return;
+      setPreloadProgress(preValue + (90 - preValue) * 0.03);
+      global.requestAnimationFrame(step);
+    };
+    global.requestAnimationFrame(step);
+  }
+
   // ── Dizionari HUD specifici Versione D (IT / EN / ES) ──
   const HUD_I18N = {
     it: {
@@ -338,6 +368,26 @@
     return (global.DPI18n && global.DPI18n.getLang()) || doc.documentElement.lang || localStorage.getItem('dp_lang') || 'it';
   }
 
+  const ICON_AUDIO_ON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+  const ICON_AUDIO_OFF = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+
+  function mountNavAudioButton() {
+    if (doc.getElementById('dpAudioToggle')) return;
+    const navActions = doc.querySelector('#mainNav .nav-actions');
+    if (!navActions) return;
+    const btn = doc.createElement('button');
+    btn.type = 'button';
+    btn.id = 'dpAudioToggle';
+    btn.className = 'dp-nav-audio-btn';
+    btn.setAttribute('aria-label', 'Audio');
+    const langSwitcher = navActions.querySelector('#langSwitcher');
+    if (langSwitcher && langSwitcher.nextSibling) {
+      navActions.insertBefore(btn, langSwitcher.nextSibling);
+    } else {
+      navActions.insertBefore(btn, navActions.firstChild);
+    }
+  }
+
   function applyHudStrings() {
     const lang = getLang();
     const dict = HUD_I18N[lang] || HUD_I18N.it;
@@ -349,7 +399,12 @@
     });
     const audioBtn = doc.getElementById('dpAudioToggle');
     if (audioBtn) {
-      audioBtn.innerHTML = (audio && audio.enabled) ? dict.d_btn_audio_on : dict.d_btn_audio_off;
+      const isOn = !!(audio && audio.enabled);
+      audioBtn.innerHTML = isOn ? ICON_AUDIO_ON : ICON_AUDIO_OFF;
+      audioBtn.classList.toggle('is-on', isOn);
+      audioBtn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+      audioBtn.setAttribute('aria-label', isOn ? 'Disattiva audio' : 'Attiva audio');
+      audioBtn.title = isOn ? 'Audio ON' : 'Audio OFF';
     }
     const playBtn = doc.getElementById('dpPlayToggle');
     if (playBtn && surf) {
@@ -478,7 +533,6 @@
 
         <div class="dp-hud-controls">
           <button type="button" class="dp-hud-btn dp-hud-btn-play" id="dpPlayToggle" data-d-i18n="d_btn_play">⚡ PEAK RUN [GIOCA]</button>
-          <button type="button" class="dp-hud-btn dp-hud-btn-audio" id="dpAudioToggle" data-d-i18n="d_btn_audio_off">🔇 AUDIO OFF</button>
         </div>
       </aside>
 
@@ -812,7 +866,6 @@
       <aside class="dp-inner-telemetry" aria-label="3D Spatial Telemetry">
         <a href="../index.html?design=D" class="dp-inner-back" data-d-i18n="d_back_ocean">← TORNA ALL'OCEANO 3D (PEAK RUN)</a>
         <span class="dp-inner-status" data-d-i18n="d_inner_hud">MODALITÀ DOSSIER SPAZIALE 3D · MUOVI IL CURSORE PER L\'ONDA LIQUIDA</span>
-        <button type="button" class="dp-hud-btn dp-hud-btn-audio" id="dpAudioToggle" data-d-i18n="d_btn_audio_off">🔇 AUDIO OFF</button>
       </aside>
     `;
     doc.body.insertBefore(root, doc.body.firstChild);
@@ -1283,15 +1336,31 @@
     if (doc.documentElement.getAttribute('data-design') !== 'D') return;
 
     isHomePage = !!doc.getElementById('home');
+    mountNavAudioButton();
     if (isHomePage) {
       buildHomeExperience();
     } else {
       buildInnerExperience();
     }
+    setPreloadProgress(35);
+    // Rete di sicurezza: il preloader non resta mai bloccato
+    global.setTimeout(dismissPreloader, 12000);
 
     if (!initialized) {
       initialized = true;
       audio = new global.DPAudio.Soundscape();
+    audio.init();
+
+    // Sblocco e avvio playback alla prima interazione dell'utente (click, scroll o tasto)
+    const unlockAndPlay = () => {
+      if (audio) audio.startPlayback();
+      ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((ev) => {
+        global.removeEventListener(ev, unlockAndPlay);
+      });
+    };
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((ev) => {
+      global.addEventListener(ev, unlockAndPlay, { once: true, passive: true });
+    });
 
       const worldCanvas = doc.getElementById('dpWorldCanvas');
       const surfCanvas = doc.getElementById('dpSurfCanvas');
@@ -1305,7 +1374,8 @@
           reflections: true,
           adaptive: true
         });
-        world.init();
+        creepPreloader();
+        if (!world.init(() => dismissPreloader())) dismissPreloader();
       }
 
       if (surfCanvas && global.DPSurf && global.DPWorld) {
@@ -1356,6 +1426,9 @@
         surf.resize();
       }
 
+      setPreloadProgress(55);
+      if (!(worldCanvas && global.DPWorld)) dismissPreloader();
+
       bindEvents();
 
       // Gestione hash iniziale (es. index.html?design=D#contact)
@@ -1379,6 +1452,8 @@
     if (audio && audio.enabled) {
       audio.toggle(false);
     }
+    const navAudio = doc.getElementById('dpAudioToggle');
+    if (navAudio && navAudio.parentNode) navAudio.parentNode.removeChild(navAudio);
     // Ripristina #contactForm nella sezione originale se si passa a A/B/C
     const form = doc.getElementById('contactForm');
     if (form && originalFormParent) {

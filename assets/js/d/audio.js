@@ -1,115 +1,117 @@
 // ─────────────────────────────────────────────────────────────────────────
 //  audio.js — Digital Peak · Versione D "Peak Run"
-//  Motore audio procedurale Web Audio API (zero asset esterni):
-//  Pad synth-sunset dinamico, onde oceaniche filtrate, scia di surf,
-//  accordi cristallini sui Data Node, sub-drop sugli ostacoli e warp whoosh.
+//  Riproduzione colonna sonora ufficiale: "Justice - Flower In A Hurricane"
+//  con Web Audio API: filtri dinamici a reazione con la velocità del surf,
+//  sintesi procedurale sovrapposta per Data Nodes, Boost Gate e ostacoli.
 // ─────────────────────────────────────────────────────────────────────────
 (function (global) {
   'use strict';
 
-  const SCALE = [293.66, 349.23, 440.0, 523.25, 587.33, 659.25, 698.46, 880.0, 1046.5, 1174.66]; // D Dorian / Synthwave
+  const TRACK_SRC = (window.location.pathname.indexOf('/pages/') !== -1 ? '../' : '') + 'assets/audio/Justice - Flower In A Hurricane.mp3';
+  const SCALE = [293.66, 349.23, 440.0, 523.25, 587.33, 659.25, 698.46, 880.0, 1046.5, 1174.66]; // D Dorian
 
   class Soundscape {
     constructor() {
       this.ctx = null;
-      this.enabled = false;
+      this.enabled = true; // Di default attivo
       this.master = null;
-      this.padFilter = null;
-      this.oceanFilter = null;
-      this.oceanGain = null;
-      this.carveGain = null;
+      this.musicFilter = null;
+      this.musicGain = null;
+      this.audioEl = null;
+      this.sourceNode = null;
     }
 
     init() {
       if (this.ctx) return true;
       const AC = global.AudioContext || global.webkitAudioContext;
       if (!AC) return false;
+
       try {
         const ctx = new AC();
         this.ctx = ctx;
 
         const master = ctx.createGain();
-        master.gain.value = 0.0001;
+        master.gain.value = this.enabled ? 0.75 : 0.0001;
         master.connect(ctx.destination);
         this.master = master;
 
-        // 1. Pad Synth-Sunset (Dm9 caldo e cinematografico)
-        const padFilter = ctx.createBiquadFilter();
-        padFilter.type = 'lowpass';
-        padFilter.frequency.value = 420;
-        padFilter.Q.value = 1.6;
+        // 1. Traccia MP3 ufficiale: Justice - Flower In A Hurricane
+        const audio = new Audio();
+        audio.src = TRACK_SRC;
+        audio.loop = true;
+        audio.preload = 'none'; // il file (5 MB) si scarica solo al primo play
+        this.audioEl = audio;
 
-        const padGain = ctx.createGain();
-        padGain.gain.value = 0.16;
-        padFilter.connect(padGain);
-        padGain.connect(master);
-        this.padFilter = padFilter;
+        // Filtro dinamico sulla musica: si apre quando acceleri sulle onde
+        const musicFilter = ctx.createBiquadFilter();
+        musicFilter.type = 'lowpass';
+        musicFilter.frequency.value = 16000;
+        musicFilter.Q.value = 1.0;
+        this.musicFilter = musicFilter;
 
-        const freqs = [73.42, 146.83, 220.0, 261.63, 329.63]; // D2, D3, A3, C4, E4
-        freqs.forEach((f, idx) => {
-          const osc = ctx.createOscillator();
-          osc.type = idx < 2 ? 'sawtooth' : 'triangle';
-          osc.frequency.value = f;
-          osc.detune.value = (idx - 2) * 7;
-          const g = ctx.createGain();
-          g.gain.value = idx === 0 ? 0.28 : 0.16;
-          osc.connect(g);
-          g.connect(padFilter);
-          osc.start();
-        });
+        const musicGain = ctx.createGain();
+        musicGain.gain.value = 0.85;
+        this.musicGain = musicGain;
 
-        // 2. Oceano procedurale + scia sulla tavola
-        const bufSize = ctx.sampleRate * 2;
-        const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
-        const data = noiseBuf.getChannelData(0);
-        let b0 = 0, b1 = 0, b2 = 0;
-        for (let i = 0; i < bufSize; i++) {
-          const w = Math.random() * 2 - 1;
-          b0 = 0.997 * b0 + w * 0.029;
-          b1 = 0.985 * b1 + w * 0.032;
-          b2 = 0.950 * b2 + w * 0.048;
-          data[i] = (b0 + b1 + b2 + w * 0.015) * 0.35;
+        try {
+          const source = ctx.createMediaElementSource(audio);
+          source.connect(musicFilter);
+          musicFilter.connect(musicGain);
+          musicGain.connect(master);
+          this.sourceNode = source;
+        } catch (_) {
+          // Fallback diretto all'elemento audio se CORS o restrizione
+          audio.volume = 0.75;
         }
 
-        const noise = ctx.createBufferSource();
-        noise.buffer = noiseBuf;
-        noise.loop = true;
-
-        const oceanFilter = ctx.createBiquadFilter();
-        oceanFilter.type = 'bandpass';
-        oceanFilter.frequency.value = 340;
-        oceanFilter.Q.value = 0.7;
-
-        const oceanGain = ctx.createGain();
-        oceanGain.gain.value = 0.12;
-
-        noise.connect(oceanFilter);
-        oceanFilter.connect(oceanGain);
-        oceanGain.connect(master);
-        noise.start();
-
-        this.oceanFilter = oceanFilter;
-        this.oceanGain = oceanGain;
         return true;
       } catch (_) {
         return false;
       }
     }
 
-    toggle(forceState) {
-      const next = typeof forceState === 'boolean' ? forceState : !this.enabled;
-      if (next && !this.ctx) {
-        if (!this.init()) return false;
-      }
-      if (!this.ctx) return false;
+    startPlayback() {
+      if (!this.ctx) this.init();
+      if (!this.ctx) return;
+
       if (this.ctx.state === 'suspended') {
         this.ctx.resume().catch(() => {});
       }
+
+      if (this.audioEl && this.enabled) {
+        const playPromise = this.audioEl.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(() => {
+            // I browser bloccano autoplay senza prima interazione utente (click/touch/scroll)
+          });
+        }
+      }
+    }
+
+    toggle(forceState) {
+      const next = typeof forceState === 'boolean' ? forceState : !this.enabled;
+      if (!this.ctx) {
+        if (!this.init()) return false;
+      }
+      if (!this.ctx) return false;
+
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+
       this.enabled = next;
       const now = this.ctx.currentTime;
       this.master.gain.cancelScheduledValues(now);
-      this.master.gain.setTargetAtTime(next ? 0.55 : 0.0001, now, 0.18);
-      if (next) this.playGate();
+      this.master.gain.setTargetAtTime(next ? 0.75 : 0.0001, now, 0.15);
+
+      if (this.audioEl) {
+        if (next) {
+          this.audioEl.play().catch(() => {});
+          this.playGate();
+        } else {
+          this.audioEl.pause();
+        }
+      }
       return this.enabled;
     }
 
@@ -117,15 +119,11 @@
       if (!this.enabled || !this.ctx) return;
       const now = this.ctx.currentTime;
       const s = Math.max(0, Math.min(1, speedNorm || 0));
-      const c = Math.max(0, Math.min(1, steerAmount || 0));
-      const swellLfo = 0.5 + 0.5 * Math.sin(time * 0.85);
 
-      if (this.padFilter) {
-        this.padFilter.frequency.setTargetAtTime(360 + s * 1150 + swellLfo * 110, now, 0.08);
-      }
-      if (this.oceanFilter && this.oceanGain) {
-        this.oceanFilter.frequency.setTargetAtTime(260 + swellLfo * 240 + s * 680 + c * 520, now, 0.08);
-        this.oceanGain.gain.setTargetAtTime(0.08 + swellLfo * 0.05 + s * 0.12 + c * 0.08, now, 0.08);
+      // Il filtro taglia o apre le frequenze in base alla velocità di surf
+      if (this.musicFilter) {
+        const targetFreq = 4500 + s * 15500;
+        this.musicFilter.frequency.setTargetAtTime(targetFreq, now, 0.08);
       }
     }
 

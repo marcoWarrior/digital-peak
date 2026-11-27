@@ -1,14 +1,14 @@
 // ─────────────────────────────────────────────────────────────────────────
 //  design-boot.js — Digital Peak
-//  Risoluzione sincrona variante grafica (?design=A|B|C|D), anti-FOUC e
+//  Risoluzione sincrona variante grafica (?design=A|B|D), anti-FOUC e
 //  persistenza automatica su tutti i link interni e navigazione browser.
 // ─────────────────────────────────────────────────────────────────────────
 (function (win, doc) {
   'use strict';
 
-  var VALID_DESIGNS = ['A', 'B', 'C', 'D'];
+  var VALID_DESIGNS = ['A', 'B', 'D'];
   var STORAGE_KEY = 'dp_design';
-  var DEFAULT_DESIGN = 'A';
+  var DEFAULT_DESIGN = 'B';
 
   function normalizeDesign(value) {
     if (!value) return null;
@@ -174,7 +174,7 @@
         'pointermove',
         function (e) {
           var d = doc.documentElement.getAttribute('data-design');
-          if (d !== 'B' && d !== 'D') return;
+          if (d !== 'D') return;
           lastX = e.clientX;
           lastY = e.clientY;
           if (rafId) return;

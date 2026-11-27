@@ -38,6 +38,22 @@ digital-peak/
 
 ---
 
+## 🎨 Design attivi (branch estyling-digital-peak\)
+
+| Design | Stato | Note |
+|---|---|---|
+| **D — Peak Run** | Attivo | Scena WebGL2 (raymarching) con navigazione spaziale e micro-gioco. File: \ssets/css/design-d.css\, \ssets/js/d/*\ |
+| **B — Golden Coast PBR** | Attivo (default) | Evoluzione fotorealistica PBR di A: Golden Hour mediterranea, PMREM, texture procedurali albedo/normal/roughness, scogliere FBM, oceano Gerstner/FBM, ombre morbide. File: `assets/css/design-b.css`, `assets/js/b/*` |
+| **A — Sunny Coast** | Attivo | Scena Three.js low-poly solare, scrollytelling GSAP, 7 landmark costieri e dossier 3D pagine interne. File: `assets/css/design-a.css`, `assets/js/a/*` |
+
+Le vecchie varianti A/B/C sono state rimosse. Il parametro \?design=D\ viene propagato su tutti i link interni da \ssets/js/design-boot.js\.
+
+**Avvio locale:** ode dev-server.js\ e apri \http://localhost:3000/?design=D\.
+
+> **Audio:** la traccia in \ssets/audio/\ è caricata solo al primo click/scroll. È un brano commerciale: va bene per prove interne, per la produzione serve una licenza.
+
+---
+
 ## 👥 Divisione dei Ruoli & Responsabilità
 
 | Responsabile | Ruolo | Macro-aree di Competenza |

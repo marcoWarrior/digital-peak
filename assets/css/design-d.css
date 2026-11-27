@@ -1470,3 +1470,92 @@ html[data-design="D"] .dp-inner-status {
     grid-template-columns: 1fr;
   }
 }
+
+/* ─── PRELOADER ─── */
+.dp-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: #070312;
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+  animation: dpPreSafety 0.5s ease 14s forwards;
+}
+html[data-design="D"] .dp-preloader { display: flex; }
+.dp-preloader.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+.dp-pre-inner {
+  width: min(78vw, 360px);
+  text-align: center;
+  color: #F7F8FF;
+  font-family: 'Space Grotesk', sans-serif;
+}
+.dp-pre-logo { font-weight: 700; letter-spacing: 0.32em; font-size: 14px; margin-bottom: 22px; }
+.dp-pre-bar { height: 2px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+.dp-pre-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #00F0FF, #FF2A85);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.25s ease-out;
+}
+.dp-pre-pct { margin-top: 12px; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.12em; opacity: 0.7; }
+@keyframes dpPreSafety { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+
+/* ─── ICONA AUDIO NELLA NAVBAR ─── */
+html[data-design="D"] .dp-nav-audio-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--d-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+html[data-design="D"] .dp-nav-audio-btn.is-on {
+  color: var(--d-cyan);
+  border-color: rgba(0, 240, 255, 0.55);
+  background: rgba(0, 240, 255, 0.1);
+}
+html[data-design="D"] .dp-nav-audio-btn:hover {
+  color: #ffffff;
+  border-color: var(--d-cyan);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
+}
+
+/* ─── MOBILE PULITO (≤768px): via banner, telemetria, score, deck e radar ─── */
+@media (max-width: 768px) {
+  html[data-design="D"] .dp-run-banner,
+  html[data-design="D"] .dp-hud-top,
+  html[data-design="D"] .dp-telemetry-cluster,
+  html[data-design="D"] .dp-hud-btn-play,
+  html[data-design="D"] .dp-hud-bottom,
+  html[data-design="D"] .dp-zone-rail,
+  html[data-design="D"] #dpHeroPlayBtn,
+  html[data-design="D"] #dpArenaLaunchBtn {
+    display: none !important;
+  }
+  html[data-design="D"] .dp-nav-audio-btn {
+    width: 30px;
+    height: 30px;
+  }
+  html[data-design="D"] .dp-nav-audio-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+  /* Senza deck inferiore né HUD superiore le card usano tutto lo spazio verticale */
+  html[data-design="D"] .dp-stage-viewport {
+    inset: 84px 12px 18px 12px;
+  }
+  html[data-design="D"] .dp-holo-card {
+    max-height: calc(100vh - 114px);
+    max-height: calc(100dvh - 114px);
+  }
+}
