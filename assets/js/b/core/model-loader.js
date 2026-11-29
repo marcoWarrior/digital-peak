@@ -1,8 +1,9 @@
 // ─────────────────────────────────────────────────────────────────────────
-//  model-loader.js — Digital Peak · Design B "Golden Coast PBR"
+//  model-loader.js — Digital Peak · Design B "POV Coastal Experience (PBR)"
 //  Pipeline GLTFLoader + DRACOLoader locale (zero CDN) con cache GPU,
-//  auto-normalizzazione bounding box, supporto animazioni GLTF e slot
-//  automatici in assets/models/ (surfer, robot, cart, boat, lighthouse).
+//  auto-normalizzazione bounding box, supporto animazioni GLTF e loader
+//  dedicati per gli asset in assets/models/assets_glb/ (Diorama Baia,
+//  Tavola da Surf e Mano per il Wax).
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from '../../../vendor/three.module.min.js';
 import { GLTFLoader } from '../../../vendor/GLTFLoader.js';
@@ -16,6 +17,17 @@ const POLYHAVEN_CATALOG = {
   rock_07: 'assets/models/polyhaven/rock_07/rock_07_1k.gltf',
   wooden_crate_01: 'assets/models/polyhaven/wooden_crate_01/wooden_crate_01_1k.gltf',
   Barrel_02: 'assets/models/polyhaven/Barrel_02/Barrel_02_1k.gltf'
+};
+
+export const CUSTOM_GLB_PATHS = {
+  diorama: 'assets/models/assets_glb/dae_diorama_-_by_the_ocean.glb',
+  surfboard: 'assets/models/assets_glb/prancha_de_surf_surfboard.glb',
+  maleHand: 'assets/models/assets_glb/male_hand.glb',
+  tikiGirlCandidates: [
+    'assets/models/assets_glb/woman_sitting_v7.glb',
+    'assets/models/assets_glb/beach_girl.glb',
+    'assets/models/beach_girl.glb'
+  ]
 };
 
 export class CoastalModelLoader {
@@ -97,7 +109,213 @@ export class CoastalModelLoader {
     });
   }
 
-  // Normalizza un modello (centrato su XZ, appoggiato a y=0 e scalato alla dimensione voluta)
+  // ── 1. Loader dedicato Baia Diorama (01 Studio & 02 Preparazione) ──────
+  // - Rimuove tutti i pesci (sia quello nella piscina sia quelli nel diorama)
+  // - Mantiene il velo d'acqua statica bassa vicino alla riva (lambert31)
+  //   nascondendo solo la parete scatolare blu esterna (lambert18), così il
+  //   nostro oceano dinamico si innesta da metà del mare del diorama e si
+  //   esaurisce esattamente alla linea del castello di sabbia senza bagnare
+  //   tavole, capannina o spiaggia asciutta!
+  async loadDioramaBay(mats) {
+    const gltf = await this.loadRaw(CUSTOM_GLB_PATHS.diorama);
+    if (!gltf || !gltf.scene) return null;
+
+    const wrapper = new THREE.Group();
+    const diorama = gltf.scene.clone(true);
+
+    const scale = 1.15;
+    diorama.scale.setScalar(scale);
+    diorama.rotation.y = Math.PI;
+    // Porta il pelo dell'acqua statica del diorama (y_native = 0.635) a quota y ≈ +0.02m
+    diorama.position.set(0, -0.71, 0);
+
+    const terrainMeshes = [];
+    const fishNodeRegex = /^(group40|pasted__pCube(2|38|39|40|41|42|43))/i;
+
+    diorama.traverse((obj) => {
+      const nm = obj.name || '';
+
+      // 1) Nasconde tutti i pesci (nella piscina e nel mare del diorama)
+      if (fishNodeRegex.test(nm)) {
+        obj.visible = false;
+        return;
+      }
+
+      // 2) Nasconde SOLO la scatola verticale blu sotto l'acqua (lambert18),
+      //    lasciando visibile il pelo d'acqua trasparente a riva (lambert31)
+      if (nm.indexOf('polySurface273_lambert18') !== -1) {
+        obj.visible = false;
+        return;
+      }
+
+      if (!obj.isMesh) return;
+
+      const matArr = Array.isArray(obj.material) ? obj.material : [obj.material];
+      for (let i = 0; i < matArr.length; i++) {
+        const mName = (matArr[i] && matArr[i].name) || '';
+        if (mName === 'pasted__lambert65' || mName === 'pasted__lambert66') {
+          obj.visible = false;
+          return;
+        }
+      }
+
+      // Sostituisce il fondo grigio Maya non texturizzato (lambert1) con sabbia PBR calda
+      if (nm.indexOf('polySurface271_lambert1_0') !== -1 && mats && mats.sand) {
+        obj.material = mats.sand;
+      }
+      if (nm.indexOf('polySurface271') !== -1 && obj.visible) {
+        terrainMeshes.push(obj);
+      }
+
+      const isStaticWaterTop = nm.indexOf('polySurface273_lambert31') !== -1;
+      obj.receiveShadow = !!this.profile.shadows && !isStaticWaterTop;
+      obj.castShadow =
+        !!this.profile.shadows && nm.indexOf('wet_sand') === -1 && !isStaticWaterTop;
+    });
+
+    wrapper.add(diorama);
+    wrapper.updateMatrixWorld(true);
+    return { wrapper, terrainMeshes };
+  }
+
+  // ── 2. Loader dedicato Tavola da Surf GLB (prancha_de_surf_surfboard.glb) ──
+  // Estrae il nodo "Prancha" (tavola + 3 pinne thruster), annulla la posa
+  // obliqua da vetrina di Blender e orienta: Deck +Y, Pinne -Y, Prua -Z!
+  async loadSurfboardGlb(targetLength = 2.62) {
+    const gltf = await this.loadRaw(CUSTOM_GLB_PATHS.surfboard);
+    if (!gltf || !gltf.scene) return null;
+
+    let pranchaSource = null;
+    gltf.scene.traverse((n) => {
+      if (!pranchaSource && n.name === 'Prancha' && n.children && n.children.length > 0) {
+        pranchaSource = n;
+      }
+    });
+
+    const holder = new THREE.Group();
+    const boardNode = (pranchaSource || gltf.scene).clone(true);
+
+    // Reset della matrice obliqua da preview Sketchfab sul nodo contenitore Prancha
+    boardNode.matrixAutoUpdate = true;
+    boardNode.position.set(0, 0, 0);
+    boardNode.rotation.set(0, 0, 0);
+    boardNode.scale.set(1, 1, 1);
+    boardNode.updateMatrixWorld(true);
+
+    // Da spazio locale Blender (X = coda->prua, Y = larghezza, +Z = deck, -Z = pinne)
+    // a spazio Three.js (+Y = deck sopra, -Y = pinne in acqua, -Z = prua in avanti)
+    const orientGroup = new THREE.Group();
+    orientGroup.rotation.order = 'YXZ';
+    orientGroup.rotation.x = -Math.PI / 2;
+    orientGroup.rotation.y = Math.PI / 2;
+    orientGroup.add(boardNode);
+    orientGroup.updateMatrixWorld(true);
+
+    const box = new THREE.Box3().setFromObject(orientGroup);
+    const size = new THREE.Vector3();
+    const center = new THREE.Vector3();
+    box.getSize(size);
+    box.getCenter(center);
+
+    const s = targetLength / Math.max(0.01, size.z);
+    orientGroup.scale.setScalar(s);
+    // Appoggia esattamente il punto più basso (box.min.y) a y = 0 così la tavola non affonda mai nella sabbia!
+    orientGroup.position.set(-center.x * s, -box.min.y * s + 0.02, -center.z * s);
+
+    holder.add(orientGroup);
+    return holder;
+  }
+
+  // ── 3. Loader dedicato Mano Realistica GLB (male_hand.glb) per il Wax ────
+  // Ruotata di 180° sull'asse longitudinale rispetto alla posa precedente così
+  // usa il PALMO rivolto verso il basso (-Y) sul wax e il DORSO in alto (+Y)!
+  async loadMaleHandGlb(targetLength = 0.23) {
+    const gltf = await this.loadRaw(CUSTOM_GLB_PATHS.maleHand);
+    if (!gltf || !gltf.scene) return null;
+
+    const holder = new THREE.Group();
+    const handClone = gltf.scene.clone(true);
+
+    const orient = new THREE.Group();
+    // +90° su X + 180° su Y capovolge esattamente di 180° il dorso/palmo rispetto
+    // a (-90°, 0, 0), portando il PALMO in basso (-Y) sul panetto di wax e le dita a -Z!
+    orient.rotation.order = 'YXZ';
+    orient.rotation.x = Math.PI / 2;
+    orient.rotation.y = Math.PI;
+    orient.rotation.z = 0.12;
+    orient.add(handClone);
+    orient.updateMatrixWorld(true);
+
+    const box = new THREE.Box3().setFromObject(orient);
+    const size = new THREE.Vector3();
+    const center = new THREE.Vector3();
+    box.getSize(size);
+    box.getCenter(center);
+
+    const maxDim = Math.max(size.x, size.y, size.z, 0.001);
+    const s = targetLength / maxDim;
+    orient.scale.setScalar(s);
+    orient.position.set(-center.x * s, -box.min.y * s + 0.015, -center.z * s + 0.03);
+
+    holder.add(orient);
+    return holder;
+  }
+
+  // ── 4. Loader automatico Personaggio al Tiki Bar (woman_sitting_v7 / beach_girl) ──
+  // Cerca in ordine i path candidati con fallback silenzioso se assente.
+  async loadTikiBarGirl() {
+    let foundRel = null;
+    for (const rel of CUSTOM_GLB_PATHS.tikiGirlCandidates) {
+      const ok = await this.exists(`${BASE_PREFIX}${rel}`);
+      if (ok) {
+        foundRel = rel;
+        break;
+      }
+    }
+    if (!foundRel) return null;
+
+    const gltf = await this.loadRaw(foundRel);
+    if (!gltf || !gltf.scene) return null;
+
+    const rawClone = gltf.scene.clone(true);
+    rawClone.updateMatrixWorld(true);
+    const rawBox = new THREE.Box3().setFromObject(rawClone);
+    const rawSize = new THREE.Vector3();
+    const rawCenter = new THREE.Vector3();
+    rawBox.getSize(rawSize);
+    rawBox.getCenter(rawCenter);
+
+    // Rileva se il modello è in posa seduta (~1.34m) o in piedi (~1.68m)
+    const horizSpan = Math.max(rawSize.x, rawSize.z, 0.001);
+    const isSeated = rawSize.y / horizSpan < 2.35;
+    const targetHeight = isSeated ? 1.35 : 1.68;
+    const scale = targetHeight / Math.max(0.001, rawSize.y);
+
+    const holder = new THREE.Group();
+    rawClone.scale.setScalar(scale);
+    // Centra fianchi/busto sull'asse dello sgabello e appoggia i piedi a y = 0
+    rawClone.position.set(
+      -rawCenter.x * scale + (isSeated ? 0.11 : 0),
+      -rawBox.min.y * scale,
+      -rawCenter.z * scale
+    );
+    holder.add(rawClone);
+
+    if (gltf.animations && gltf.animations.length > 0) {
+      const mixer = new THREE.AnimationMixer(rawClone);
+      mixer.clipAction(gltf.animations[0]).play();
+      this.mixers.push(mixer);
+    }
+
+    return {
+      holder,
+      isSeated,
+      height: targetHeight,
+      hasAnim: !!(gltf.animations && gltf.animations.length > 0)
+    };
+  }
+
+  // Normalizza un modello generico (centrato su XZ, appoggiato a y=0)
   fitToSlot(sceneObj, opts = {}) {
     const wrapper = new THREE.Group();
     const model = sceneObj.clone(true);
@@ -156,8 +374,7 @@ export class CoastalModelLoader {
     return fitted;
   }
 
-  // Slot hero opzionale in assets/models/{slotName}.glb: se il file esiste,
-  // sostituisce automaticamente il soggetto procedurale (e avvia eventuali animazioni!)
+  // Slot hero opzionale in assets/models/{slotName}.glb
   async mountHeroSlot(slotName, parent, fallbackObj, defaults = {}) {
     const rel = `assets/models/${slotName}.glb`;
     const url = `${BASE_PREFIX}${rel}`;
@@ -194,7 +411,6 @@ export class CoastalModelLoader {
       merged.onMounted(fitted, merged);
     }
 
-    // Avvia eventuale animazione integrata nel .glb (es. surfer idle, robot, ecc.)
     if (gltf.animations && gltf.animations.length > 0) {
       const mixer = new THREE.AnimationMixer(fitted.children[0]);
       const action = mixer.clipAction(gltf.animations[0]);

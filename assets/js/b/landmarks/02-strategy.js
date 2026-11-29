@@ -1,8 +1,8 @@
 // ─────────────────────────────────────────────────────────────────────────
-//  02-strategy.js — Tappa 2: STRATEGY & DNA (Il Faro & La Rosa dei Venti)
+//  02-strategy.js — Tappa 04: STRATEGY & DNA (Il Promontorio del Faro)
 //  Promontorio granitico FBM scosceso, faro mediterraneo bianco/terracotta
-//  con lanterna in vetro fisico Fresnel e fascio dorato volumetrico,
-//  casetta del guardiano e rosa dei venti incisa nella pietra sull'acqua.
+//  con lanterna in vetro fisico Fresnel, fascio dorato volumetrico e casetta
+//  del guardiano (rimossa la bussola gigante sullo scoglio).
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from '../../../vendor/three.module.min.js';
 import {
@@ -17,7 +17,7 @@ export function createStrategyLandmark(mats, position, profile, modelLoader) {
   group.position.set(position[0], position[1], position[2]);
   const detail = profile ? profile.rockDetail : 3;
 
-  // 1. Promontorio roccioso FBM stratificato a due livelli
+  // 1. Promontorio roccioso FBM stratificato
   const headland = createSculptedCoastalIsland(mats, 12.2, 13.0, 6.2, {
     seed: 29,
     sandy: false,
@@ -44,7 +44,6 @@ export function createStrategyLandmark(mats, position, profile, modelLoader) {
   const lighthouse = new THREE.Group();
   lighthouse.position.set(-0.8, 3.8, -0.6);
 
-  // Basamento in pietra squadrata
   const plinth = new THREE.Mesh(new THREE.CylinderGeometry(2.65, 3.0, 1.8, 16), mats.limestone);
   plinth.position.y = 0.9;
   lighthouse.add(plinth);
@@ -62,7 +61,6 @@ export function createStrategyLandmark(mats, position, profile, modelLoader) {
     lighthouse.add(seg);
   });
 
-  // Ballatoio aggettante con ringhiera metallica dettagliata
   const galleryDeck = new THREE.Mesh(new THREE.CylinderGeometry(1.92, 1.45, 0.45, 20), mats.steelDark);
   galleryDeck.position.y = 12.8;
   lighthouse.add(galleryDeck);
@@ -80,7 +78,6 @@ export function createStrategyLandmark(mats, position, profile, modelLoader) {
     lighthouse.add(st);
   }
 
-  // Lanterna con vetro Fresnel riflettente e nucleo dorato caldo
   const lanternGlass = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.18, 1.85, 16), mats.glass);
   lanternGlass.position.y = 13.95;
   lighthouse.add(lanternGlass);
@@ -89,7 +86,6 @@ export function createStrategyLandmark(mats, position, profile, modelLoader) {
   lensCore.position.y = 13.95;
   lighthouse.add(lensCore);
 
-  // Cupola metallica + parafulmine in ottone
   const dome = new THREE.Mesh(new THREE.SphereGeometry(1.25, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), mats.coral);
   dome.position.y = 14.85;
   const finial = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.09, 1.2, 8), mats.brass);
@@ -113,7 +109,6 @@ export function createStrategyLandmark(mats, position, profile, modelLoader) {
 
   setShadowFlags(lighthouse, true, true);
 
-  // Fascio di luce dorato caldo che taglia la foschia (no shadow)
   const beamRig = new THREE.Group();
   beamRig.position.y = 13.95;
   const coneGeo = new THREE.ConeGeometry(4.6, 30, 18, 1, true);
@@ -127,43 +122,6 @@ export function createStrategyLandmark(mats, position, profile, modelLoader) {
 
   group.add(lighthouse);
 
-  // 3. Rosa dei Venti scolpita nella pietra calcarea a pelo d'acqua (lato surfista +X)
-  const compass = new THREE.Group();
-  compass.position.set(11.4, 0.35, 6.4);
-
-  const stoneBase = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 5.2, 0.68, 24), mats.limestone);
-  const brassRing = new THREE.Mesh(new THREE.TorusGeometry(4.15, 0.14, 10, 32), mats.brass);
-  brassRing.rotation.x = Math.PI / 2;
-  brassRing.position.y = 0.38;
-  compass.add(stoneBase, brassRing);
-
-  const ptrMainGeo = new THREE.ConeGeometry(0.58, 3.8, 4);
-  ptrMainGeo.rotateX(Math.PI / 2);
-  for (let i = 0; i < 4; i++) {
-    const ptr = new THREE.Mesh(ptrMainGeo, i === 0 ? mats.coral : mats.navy);
-    const a = (i * Math.PI) / 2;
-    ptr.position.set(Math.sin(a) * 1.95, 0.5, Math.cos(a) * 1.95);
-    ptr.rotation.y = a;
-    compass.add(ptr);
-  }
-  const ptrDiagGeo = new THREE.ConeGeometry(0.36, 2.5, 4);
-  ptrDiagGeo.rotateX(Math.PI / 2);
-  for (let i = 0; i < 4; i++) {
-    const ptr = new THREE.Mesh(ptrDiagGeo, mats.brass);
-    const a = (i * Math.PI) / 2 + Math.PI / 4;
-    ptr.position.set(Math.sin(a) * 1.45, 0.45, Math.cos(a) * 1.45);
-    ptr.rotation.y = a;
-    compass.add(ptr);
-  }
-
-  const centerHub = new THREE.Mesh(new THREE.OctahedronGeometry(0.58, 1), mats.goldGlow);
-  centerHub.scale.set(0.75, 1.35, 0.75);
-  centerHub.position.y = 0.92;
-  compass.add(centerHub);
-  setShadowFlags(compass, true, true);
-  group.add(compass);
-
-  // Slot opzionale assets/models/lighthouse.glb + scogliere fotogrammetriche CC0 Poly Haven
   if (modelLoader) {
     modelLoader.placePolyHaven('rock_face_01', group, { x: -4.2, y: -0.5, z: 5.0, size: 12.0, rotY: -0.65, hideOnReady: crag1 });
     modelLoader.placePolyHaven('rock_09', group, { x: 5.2, y: -0.3, z: -5.8, size: 8.8, rotY: 1.1, hideOnReady: crag2 });
@@ -171,7 +129,6 @@ export function createStrategyLandmark(mats, position, profile, modelLoader) {
     modelLoader.mountHeroSlot('lighthouse', lighthouse, null, {
       targetHeight: 16.5,
       onMounted() {
-        // Nasconde i segmenti procedurali della torre ma mantiene il fascio di luce dorata rotante!
         lighthouse.children.forEach((ch) => {
           if (ch !== beamRig && ch !== cottage && ch.userData && !ch.userData.isHeroGlb) {
             ch.visible = false;
@@ -190,8 +147,6 @@ export function createStrategyLandmark(mats, position, profile, modelLoader) {
 
   function update(time) {
     beamRig.rotation.y = time * 0.48;
-    centerHub.rotation.y = -time * 0.85;
-    compass.position.y = 0.3 + Math.sin(time * 1.35) * 0.14;
   }
 
   return { group, update };

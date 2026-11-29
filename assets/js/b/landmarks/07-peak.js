@@ -1,183 +1,348 @@
 // ─────────────────────────────────────────────────────────────────────────
-//  07-peak.js — Tappa 7: THE PEAK (Arco Naturale, Onda Gigante & La Vetta)
-//  Climax cinematografico fedele alla reference: grande arco roccioso
-//  naturale scolpito FBM che incornicia un'onda a tubo smeraldo con cresta
-//  di schiuma, e dietro l'isola montuosa "The Peak" baciata dal sole d'oro.
+//  07-peak.js — Tappa Finale 09: THE PEAK (Tramonto sull'Orizzonte & Delfini)
+//  Nessun ammasso di scogli: orizzonte marino completamente aperto baciato
+//  dal sole al tramonto e un branco di 5 delfini PBR scolpiti e animati che
+//  saltano in arco tra spruzzi dorati per celebrare il raggiungimento dell'apice!
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from '../../../vendor/three.module.min.js';
-import {
-  createSculptedPeakMountain,
-  createSculptedRock,
-  createOrganicTree,
-  createBollard,
-  ridged3D,
-  setShadowFlags
-} from './_factory.js';
 
-function createNaturalSeaArch(mats, detail) {
-  const archGroup = new THREE.Group();
+// Costruisce la geometria idrodinamica affusolata di un delfino (rostro, melone,
+// dorso slanciato, peduncolo caudale) con vertex colors counter-shaded realistici
+function createStreamlinedDolphinBodyGeo() {
+  const rings = 34;
+  const segs = 18;
+  const positions = [];
+  const colors = [];
+  const indices = [];
 
-  // Arco curvo scolpito con TubeGeometry + deformazione frattale ridged3D!
-  const curve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-13.5, -1.5, 1.5),
-    new THREE.Vector3(-11.4, 7.2, 0.5),
-    new THREE.Vector3(-5.2, 13.8, -0.4),
-    new THREE.Vector3(0.4, 15.6, -0.8),
-    new THREE.Vector3(6.2, 13.2, -0.2),
-    new THREE.Vector3(11.8, 6.8, 0.6),
-    new THREE.Vector3(13.8, -1.5, 1.4)
-  ]);
-
-  const tubeSegs = detail >= 3 ? 44 : 28;
-  const radSegs = detail >= 3 ? 16 : 10;
-  const geo = new THREE.TubeGeometry(curve, tubeSegs, 3.4, radSegs, false);
-  const pos = geo.attributes.position;
-  const colors = new Float32Array(pos.count * 3);
+  const cDorsal = new THREE.Color('#1F485E');
+  const cFlank = new THREE.Color('#63899E');
+  const cBelly = new THREE.Color('#F3EFEA');
   const tmpC = new THREE.Color();
 
-  for (let i = 0; i < pos.count; i++) {
-    let x = pos.getX(i);
-    let y = pos.getY(i);
-    let z = pos.getZ(i);
-    // Pilastri più massicci alla base e chiave d'arco leggermente più snella
-    const pillarBulk = 1.0 + Math.max(0, 1.0 - y / 10.0) * 0.42;
-    const rn = ridged3D(x * 0.24, y * 0.26, z * 0.24, 4, 131);
-    const disp = (rn - 0.35) * 1.95 * pillarBulk;
+  for (let i = 0; i <= rings; i++) {
+    const u = i / rings; // 0 = punta del muso (-Z), 1 = innesto coda (+Z)
+    const z = (u - 0.5) * 2.65;
 
-    x += Math.sign(x || 1) * disp * 0.42;
-    y += disp * 0.48;
-    z += disp * 0.55;
-    pos.setXYZ(i, x, y, z);
+    // Profilo anatomico del tursiope (rostro sottile -> fronte/melone -> torso -> peduncolo)
+    let rx = 0.01;
+    let ry = 0.01;
+    let cy = 0.0;
 
-    const hNorm = Math.max(0, Math.min(1, y / 16.0));
-    tmpC.setRGB(
-      0.86 + rn * 0.14 + hNorm * 0.06,
-      0.82 + rn * 0.12 + hNorm * 0.04,
-      0.74 + rn * 0.09
-    );
-    colors[i * 3] = tmpC.r;
-    colors[i * 3 + 1] = tmpC.g;
-    colors[i * 3 + 2] = tmpC.b;
+    if (u < 0.11) {
+      // Rostro (muso affusolato)
+      const t = u / 0.11;
+      rx = 0.022 + 0.068 * Math.pow(t, 0.75);
+      ry = 0.018 + 0.052 * Math.pow(t, 0.8);
+      cy = -0.035 * (1 - t);
+    } else if (u < 0.26) {
+      // Fronte arrotondata (melon) e testa
+      const t = (u - 0.11) / 0.15;
+      const s = t * t * (3 - 2 * t);
+      rx = 0.09 + 0.155 * s;
+      ry = 0.07 + 0.205 * s;
+      cy = 0.035 * s;
+    } else if (u < 0.58) {
+      // Torso idrodinamico centrale
+      const t = (u - 0.26) / 0.32;
+      const arch = Math.sin(t * Math.PI);
+      rx = 0.245 + 0.015 * arch - 0.045 * t;
+      ry = 0.275 + 0.02 * arch - 0.04 * t;
+      cy = 0.035 + 0.03 * arch - 0.02 * t;
+    } else {
+      // Peduncolo caudale compresso lateralmente verso la pinna di coda
+      const t = (u - 0.58) / 0.42;
+      rx = 0.2 * (1 - Math.pow(t, 0.85)) + 0.026;
+      ry = 0.235 * (1 - Math.pow(t, 0.92)) + 0.048;
+      cy = 0.015 * (1 - t);
+    }
+
+    for (let j = 0; j <= segs; j++) {
+      const th = (j / segs) * Math.PI * 2;
+      const nx = Math.sin(th);
+      const ny = Math.cos(th);
+
+      const x = nx * rx;
+      // Ventre leggermente più morbido, dorso ben arcuato
+      const yScale = ny >= 0 ? ry : ry * 0.88;
+      const y = cy + ny * yScale;
+
+      positions.push(x, y, z);
+
+      // Colorazione naturale: dorso blu-ardesia bagnato, fianchi grigio-azzurri, ventre perla caldo
+      if (ny > 0.12) {
+        const k = Math.min(1, (ny - 0.12) / 0.65);
+        tmpC.copy(cFlank).lerp(cDorsal, k);
+      } else {
+        const k = Math.min(1, (0.12 - ny) / 0.72);
+        tmpC.copy(cFlank).lerp(cBelly, k);
+      }
+      colors.push(tmpC.r, tmpC.g, tmpC.b);
+    }
   }
-  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+  const stride = segs + 1;
+  for (let i = 0; i < rings; i++) {
+    for (let j = 0; j < segs; j++) {
+      const a = i * stride + j;
+      const b = (i + 1) * stride + j;
+      const c = (i + 1) * stride + (j + 1);
+      const d = i * stride + (j + 1);
+      indices.push(a, b, d, b, c, d);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geo.setIndex(indices);
   geo.computeVertexNormals();
-
-  const archMesh = new THREE.Mesh(geo, mats.granite);
-  archGroup.add(archMesh);
-
-  // Scogli massicci alla base dei due piloni dell'arco
-  const footL = createSculptedRock(mats, 6.2, 4.4, 5.8, 137, detail);
-  footL.position.set(-14.2, 1.4, 2.2);
-  const footR = createSculptedRock(mats, 6.5, 4.8, 5.6, 149, detail);
-  footR.position.set(14.4, 1.6, 1.8);
-  archGroup.add(footL, footR);
-
-  // Qualche pino abbarbicato sulla sommità rocciosa dell'arco
-  const pine = createOrganicTree(mats, 'pine', 1.05, 41);
-  pine.position.set(6.8, 15.2, 0.2);
-  archGroup.add(pine);
-
-  setShadowFlags(archGroup, true, true);
-  return archGroup;
+  return geo;
 }
 
-export function createPeakLandmark(mats, position, profile, modelLoader) {
+function createDolphinActor(skinMat, finMat) {
+  const root = new THREE.Group();
+  const bodyPivot = new THREE.Group();
+  root.add(bodyPivot);
+
+  const bodyMesh = new THREE.Mesh(createStreamlinedDolphinBodyGeo(), skinMat);
+  bodyMesh.castShadow = true;
+  bodyMesh.receiveShadow = true;
+  bodyPivot.add(bodyMesh);
+
+  // Pinna dorsale falcata caratteristica (curva all'indietro)
+  const dorsalShape = new THREE.Shape();
+  dorsalShape.moveTo(0, 0);
+  dorsalShape.quadraticCurveTo(0.08, 0.28, 0.34, 0.42);
+  dorsalShape.quadraticCurveTo(0.24, 0.18, 0.38, 0.0);
+  dorsalShape.closePath();
+
+  const dorsalGeo = new THREE.ExtrudeGeometry(dorsalShape, {
+    depth: 0.022,
+    bevelEnabled: true,
+    bevelThickness: 0.014,
+    bevelSize: 0.012,
+    bevelSegments: 2
+  });
+  dorsalGeo.translate(0, 0, -0.011);
+  dorsalGeo.rotateY(-Math.PI / 2);
+  const dorsalFin = new THREE.Mesh(dorsalGeo, finMat);
+  dorsalFin.position.set(0, 0.24, -0.06);
+  dorsalFin.castShadow = true;
+  bodyPivot.add(dorsalFin);
+
+  // Pinne pettorali idrodinamiche (destra e sinistra)
+  const pecShape = new THREE.Shape();
+  pecShape.moveTo(0, 0);
+  pecShape.quadraticCurveTo(0.22, -0.04, 0.44, -0.22);
+  pecShape.quadraticCurveTo(0.24, -0.24, 0.06, -0.14);
+  pecShape.closePath();
+
+  const pecGeo = new THREE.ExtrudeGeometry(pecShape, {
+    depth: 0.018,
+    bevelEnabled: true,
+    bevelThickness: 0.01,
+    bevelSize: 0.01,
+    bevelSegments: 2
+  });
+  pecGeo.rotateX(0.32);
+
+  for (const side of [-1, 1]) {
+    const fin = new THREE.Mesh(pecGeo, finMat);
+    fin.scale.x = side;
+    fin.position.set(side * 0.17, -0.11, -0.44);
+    fin.rotation.y = -side * 0.28;
+    fin.rotation.z = -side * 0.22;
+    bodyPivot.add(fin);
+  }
+
+  // Pinna caudale orizzontale articolata (flukes) che spinge nel salto
+  const flukeGroup = new THREE.Group();
+  flukeGroup.position.set(0, 0.015, 1.28);
+
+  const flukeShape = new THREE.Shape();
+  flukeShape.moveTo(0, 0);
+  flukeShape.quadraticCurveTo(0.2, 0.06, 0.38, 0.24);
+  flukeShape.quadraticCurveTo(0.22, 0.28, 0.02, 0.17);
+  flukeShape.lineTo(0, 0.13);
+  flukeShape.lineTo(-0.02, 0.17);
+  flukeShape.quadraticCurveTo(-0.22, 0.28, -0.38, 0.24);
+  flukeShape.quadraticCurveTo(-0.2, 0.06, 0, 0);
+
+  const flukeGeo = new THREE.ExtrudeGeometry(flukeShape, {
+    depth: 0.018,
+    bevelEnabled: true,
+    bevelThickness: 0.01,
+    bevelSize: 0.01,
+    bevelSegments: 2
+  });
+  flukeGeo.rotateX(Math.PI / 2);
+  const flukeMesh = new THREE.Mesh(flukeGeo, finMat);
+  flukeGroup.add(flukeMesh);
+  bodyPivot.add(flukeGroup);
+
+  return { root, bodyPivot, flukeGroup };
+}
+
+export function createPeakLandmark(mats, position) {
   const group = new THREE.Group();
   group.position.set(position[0], position[1], position[2]);
-  const detail = profile ? profile.rockDetail : 3;
 
-  // 1. Grande arco naturale in granito che incornicia l'onda gigante (come nella reference!)
-  const arch = createNaturalSeaArch(mats, detail);
-  arch.position.set(0, 0, 21);
-  group.add(arch);
+  // Materiale pelle marina bagnata con riflesso speculare caldo del tramonto
+  const dolphinSkinMat = new THREE.MeshPhysicalMaterial({
+    vertexColors: true,
+    roughness: 0.18,
+    metalness: 0.04,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.08
+  });
 
-  // 2. Onda gigante a tubo smeraldo visibile attraverso l'arco e a fianco della rotta
-  const giantWave = new THREE.Group();
-  giantWave.position.set(3.2, 0.0, 14.5);
+  const dolphinFinMat = new THREE.MeshPhysicalMaterial({
+    color: '#214A60',
+    roughness: 0.22,
+    metalness: 0.04,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.1
+  });
 
-  const waveGeo = new THREE.CylinderGeometry(6.8, 8.2, 18.5, 28, 6, true, 0, Math.PI * 0.92);
-  waveGeo.rotateZ(Math.PI / 2);
-  const waveMesh = new THREE.Mesh(waveGeo, mats.waveSculpt);
-  waveMesh.rotation.y = -0.35;
-  waveMesh.position.y = 0.8;
-  giantWave.add(waveMesh);
-
-  // Cresta di schiuma organica sulla bocca dell'onda
-  const crestGroup = new THREE.Group();
-  crestGroup.rotation.y = -0.35;
-  for (let k = -6; k <= 6; k++) {
-    const puff = new THREE.Mesh(new THREE.SphereGeometry(0.85 + Math.abs(Math.sin(k * 1.4)) * 0.55, 8, 6), mats.foam);
-    puff.position.set(k * 1.32, 6.6 + Math.cos(k * 0.6) * 0.45, 2.2 + Math.sin(k * 0.9) * 0.35);
-    crestGroup.add(puff);
-  }
-  giantWave.add(crestGroup);
-  group.add(giantWave);
-
-  // 3. Montagna scultorea "THE PEAK" (ridged multifractal dorata dal sole)
-  const mountain = createSculptedPeakMountain(mats, 34.0, 44.0, 173);
-  mountain.position.set(3.0, 0, -16.0);
-  group.add(mountain);
-
-  // Cristallo / bagliore solare caldo in cima a The Peak
-  const summitHalo = new THREE.Mesh(
-    new THREE.RingGeometry(2.6, 5.8, 28),
+  // Aureola solare morbida sull'orizzonte aperto (senza rocce né montagne!)
+  const horizonGlow = new THREE.Mesh(
+    new THREE.CircleGeometry(26, 40),
     new THREE.MeshBasicMaterial({
-      color: '#FFE599',
+      color: '#FF9E58',
       transparent: true,
-      opacity: 0.34,
+      opacity: 0.24,
       blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
       depthWrite: false
     })
   );
-  summitHalo.position.set(3.0, 40.5, -16.0);
-  group.add(summitHalo);
+  horizonGlow.position.set(16.0, 9.5, -125.0);
+  group.add(horizonGlow);
 
-  // 4. Molo d'attracco accogliente nella baia ai piedi di The Peak
-  const dock = new THREE.Group();
-  dock.position.set(-1.5, 0, 8.5);
-  const dockDeck = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.38, 12.0), mats.wood);
-  dockDeck.position.y = 1.45;
-  dock.add(dockDeck);
-  const pilingGeo = new THREE.CylinderGeometry(0.18, 0.22, 3.4, 8);
-  for (const dz of [-4.5, 0, 4.5]) {
-    for (const dx of [-1.9, 1.9]) {
-      const p = new THREE.Mesh(pilingGeo, mats.woodDark);
-      p.position.set(dx, 0.3, dz);
-      dock.add(p);
-    }
-  }
-  const bl = createBollard(mats);
-  bl.position.set(1.7, 1.65, 5.2);
-  dock.add(bl);
-  setShadowFlags(dock, true, true);
-  group.add(dock);
+  const sunCoreGlow = new THREE.Mesh(
+    new THREE.CircleGeometry(9.5, 36),
+    new THREE.MeshBasicMaterial({
+      color: '#FFE4A0',
+      transparent: true,
+      opacity: 0.48,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    })
+  );
+  sunCoreGlow.position.set(16.0, 8.2, -124.0);
+  group.add(sunCoreGlow);
 
-  // Vegetazione mediterranea ai piedi della montagna
-  const treeCoords = [
-    [-11.5, 3.2, 4.2, 'pine'],
-    [12.2, 3.4, 3.5, 'cypress'],
-    [-16.8, 3.6, -2.0, 'cypress'],
-    [16.5, 3.8, -1.5, 'pine']
+  // ── Branco di 5 Delfini che saltano in parabole armoniose nel tramonto ──
+  // Posizionati nella metà destra dell'oceano aperto (bilanciati con la card contatti a sinistra)
+  const podSpecs = [
+    { x0: 1.5,  z0: 15.0, dx: 3.4, dz: -8.2, apex: 3.45, scale: 1.06, period: 4.8, phase: 0.05 },
+    { x0: 6.8,  z0: 9.5,  dx: 3.2, dz: -7.8, apex: 3.85, scale: 1.12, period: 5.1, phase: 0.34 },
+    { x0: 12.2, z0: 18.0, dx: 2.8, dz: -7.4, apex: 3.10, scale: 0.96, period: 4.6, phase: 0.62 },
+    { x0: -2.4, z0: 3.5,  dx: 3.8, dz: -8.6, apex: 3.30, scale: 1.02, period: 5.3, phase: 0.78 },
+    { x0: 15.6, z0: 4.0,  dx: 2.6, dz: -8.0, apex: 3.55, scale: 1.04, period: 4.9, phase: 0.48 }
   ];
-  treeCoords.forEach(([x, y, z, type], idx) => {
-    const tr = createOrganicTree(mats, type, 1.3, 60 + idx * 7);
-    tr.position.set(x, y, z);
-    group.add(tr);
+
+  const dolphins = podSpecs.map((spec) => {
+    const actor = createDolphinActor(dolphinSkinMat, dolphinFinMat);
+    actor.root.scale.setScalar(spec.scale);
+    group.add(actor.root);
+    return { ...spec, actor };
   });
 
-  // Scogliere fotogrammetriche CC0 Poly Haven ai piedi dell'arco e della baia di The Peak
-  if (modelLoader) {
-    modelLoader.placePolyHaven('rock_face_01', group, { x: -14.8, y: -0.6, z: 23.0, size: 15.5, rotY: 0.45 });
-    modelLoader.placePolyHaven('rock_face_01', group, { x: 15.0, y: -0.6, z: 22.4, size: 16.0, rotY: -0.75 });
-    modelLoader.placePolyHaven('rock_09', group, { x: -13.0, y: -0.4, z: 11.5, size: 8.5, rotY: 1.2 });
-    modelLoader.placePolyHaven('rock_07', group, { x: 13.5, y: -0.4, z: 10.8, size: 8.2, rotY: -0.5 });
-  }
+  // Spruzzi dorati d'acqua nei punti di emersione e tuffo dei delfini
+  const splashPerDolphin = 12;
+  const totalDrops = dolphins.length * splashPerDolphin;
+  const dropGeo = new THREE.SphereGeometry(0.12, 6, 5);
+  const dropMat = new THREE.MeshStandardMaterial({
+    color: '#FFF4DC',
+    emissive: '#FFAE62',
+    emissiveIntensity: 0.28,
+    roughness: 0.25
+  });
+  const splashMesh = new THREE.InstancedMesh(dropGeo, dropMat, totalDrops);
+  splashMesh.frustumCulled = false;
+  group.add(splashMesh);
+
+  const dummy = new THREE.Object3D();
 
   function update(time) {
-    giantWave.position.y = Math.sin(time * 1.45) * 0.42;
-    summitHalo.rotation.z = time * 0.25;
-    summitHalo.scale.setScalar(0.92 + Math.sin(time * 1.8) * 0.12);
+    // Leggero respiro luminoso del tramonto sull'orizzonte
+    const pulse = 0.96 + Math.sin(time * 1.1) * 0.06;
+    horizonGlow.scale.setScalar(pulse);
+    sunCoreGlow.scale.setScalar(0.95 + Math.cos(time * 1.5) * 0.05);
+
+    let dropIdx = 0;
+
+    for (let i = 0; i < dolphins.length; i++) {
+      const d = dolphins[i];
+      const cyc = ((time / d.period) + d.phase) % 1.0;
+
+      // Il salto fuori dall'acqua occupa il 58% del ciclo; il resto nuota sotto il pelo dell'acqua
+      const jumpFrac = 0.58;
+      if (cyc < jumpFrac) {
+        const u = cyc / jumpFrac; // 0 -> 1 lungo l'arco del salto
+        d.actor.root.visible = true;
+
+        const x = d.x0 + d.dx * u;
+        const z = d.z0 + d.dz * u;
+        // Arco parabolico morbido: parte da -1.25m sotto le onde, tocca d.apex e rituffa a -1.25m
+        const parabola = 4.0 * u * (1.0 - u);
+        const y = -1.25 + (d.apex + 1.25) * parabola;
+
+        d.actor.root.position.set(x, y, z);
+
+        // Direzione orizzontale (yaw) e beccheggio tangente esatto alla traiettoria (pitch)
+        const horizDist = Math.hypot(d.dx, d.dz);
+        const yaw = Math.atan2(-d.dx, -d.dz);
+        const dyDu = (d.apex + 1.25) * (4.0 - 8.0 * u);
+        const pitch = Math.atan2(dyDu, horizDist * 1.15);
+
+        d.actor.root.rotation.set(0, yaw, 0);
+        d.actor.bodyPivot.rotation.x = pitch;
+        // Lieve rollio giocoso in aria + colpo di coda propulsivo
+        d.actor.bodyPivot.rotation.z = Math.sin(u * Math.PI) * (i % 2 === 0 ? 0.16 : -0.16);
+        d.actor.flukeGroup.rotation.x = Math.sin(time * 9.5 + i * 1.7) * 0.34;
+
+        // Corone di gocce dorate all'uscita dall'acqua (u ~ 0.12) e al tuffo (u ~ 0.88)
+        const breachBurst = Math.max(0, 1.0 - Math.abs(u - 0.13) / 0.13);
+        const diveBurst = Math.max(0, 1.0 - Math.abs(u - 0.87) / 0.13);
+        const burst = Math.max(breachBurst, diveBurst);
+        const isDive = diveBurst > breachBurst;
+        const anchorU = isDive ? 0.87 : 0.13;
+        const sx = d.x0 + d.dx * anchorU;
+        const sz = d.z0 + d.dz * anchorU;
+        const localT = isDive ? Math.max(0, (u - 0.74) / 0.26) : Math.max(0, u / 0.26);
+
+        for (let k = 0; k < splashPerDolphin; k++) {
+          if (burst > 0.02) {
+            const ang = (k / splashPerDolphin) * Math.PI * 2 + i;
+            const rad = (0.35 + (k % 3) * 0.22) * (0.4 + localT * 1.5);
+            const dropH = Math.sin(localT * Math.PI) * (0.85 + (k % 4) * 0.32);
+            dummy.position.set(
+              sx + Math.cos(ang) * rad,
+              Math.max(-0.2, dropH),
+              sz + Math.sin(ang) * rad
+            );
+            dummy.scale.setScalar(burst * (0.85 + (k % 2) * 0.45));
+          } else {
+            dummy.position.set(0, -20, 0);
+            dummy.scale.setScalar(0.001);
+          }
+          dummy.updateMatrix();
+          splashMesh.setMatrixAt(dropIdx++, dummy.matrix);
+        }
+      } else {
+        d.actor.root.visible = false;
+        for (let k = 0; k < splashPerDolphin; k++) {
+          dummy.position.set(0, -20, 0);
+          dummy.scale.setScalar(0.001);
+          dummy.updateMatrix();
+          splashMesh.setMatrixAt(dropIdx++, dummy.matrix);
+        }
+      }
+    }
+
+    splashMesh.instanceMatrix.needsUpdate = true;
   }
 
   return { group, update };

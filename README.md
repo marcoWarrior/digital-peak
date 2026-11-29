@@ -43,8 +43,8 @@ digital-peak/
 | Design | Stato | Note |
 |---|---|---|
 | **D — Peak Run** | Attivo | Scena WebGL2 (raymarching) con navigazione spaziale e micro-gioco. File: \ssets/css/design-d.css\, \ssets/js/d/*\ |
-| **B — Golden Coast PBR** | Attivo (default) | Evoluzione fotorealistica PBR di A: Golden Hour mediterranea, PMREM, texture procedurali albedo/normal/roughness, scogliere FBM, oceano Gerstner/FBM, ombre morbide. File: `assets/css/design-b.css`, `assets/js/b/*` |
-| **A — Sunny Coast** | Attivo | Scena Three.js low-poly solare, scrollytelling GSAP, 7 landmark costieri e dossier 3D pagine interne. File: `assets/css/design-a.css`, `assets/js/a/*` |
+| **B — POV Coastal 3D (PBR)** | Attivo (default) | Esperienza 3D in Prima Persona (POV/VR style) solo su Home: 3 Step interattivi (Studio con binocolo, Preparazione tavola/leash/GPS, Azione surf in 1ª persona con tavola e piedi visibili) + costa PBR fino a The Peak. Pagine interne pulite senza 3D. File: `assets/css/design-b.css`, `assets/js/b/*` |
+| **B-backup — Golden Coast PBR** | Backup congelato | Snapshot precedente in 3ª persona accessibile via `?design=B-backup`. File: `assets/css/design-b-backup.css`, `assets/js/b-backup/*` |
 
 Le vecchie varianti A/B/C sono state rimosse. Il parametro \?design=D\ viene propagato su tutti i link interni da \ssets/js/design-boot.js\.
 

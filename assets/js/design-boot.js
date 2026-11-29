@@ -1,12 +1,12 @@
 // ─────────────────────────────────────────────────────────────────────────
 //  design-boot.js — Digital Peak
-//  Risoluzione sincrona variante grafica (?design=A|B|D), anti-FOUC e
+//  Risoluzione sincrona variante grafica (?design=B|B-backup|D), anti-FOUC e
 //  persistenza automatica su tutti i link interni e navigazione browser.
 // ─────────────────────────────────────────────────────────────────────────
 (function (win, doc) {
   'use strict';
 
-  var VALID_DESIGNS = ['A', 'B', 'D'];
+  var VALID_DESIGNS = ['B', 'B-BACKUP', 'D'];
   var STORAGE_KEY = 'dp_design';
   var DEFAULT_DESIGN = 'B';
 

@@ -1,191 +1,130 @@
 // ─────────────────────────────────────────────────────────────────────────
-//  01-launch.js — Tappa 1: LAUNCH (La Spiaggia di Partenza & Il Molo)
-//  Baia sabbiosa con increspature del vento, scogliera FBM mediterranea,
-//  pontile in legno vissuto con bitte e cavi catenaria, bandiere al vento,
-//  tavole da surf in vetroresina e onda smeraldo di lancio.
+//  01-launch.js — Baia Iniziale Diorama (01 STUDIO & 02 PREPARAZIONE)
+//  Monta il diorama `dae_diorama_-_by_the_ocean.glb` raccordato all'oceano e
+//  carica automaticamente il personaggio al Tiki Bar (`woman_sitting_v7.glb`
+//  / `beach_girl.glb`, con fallback silenzioso se assente) proporzionato su
+//  uno sgabello in legno davanti al bancone del Tiki Bar, rivolto verso l'utente.
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from '../../../vendor/three.module.min.js';
-import {
-  createSculptedCoastalIsland,
-  createSculptedRock,
-  createOrganicTree,
-  createBollard,
-  createCatenaryRope,
-  setShadowFlags
-} from './_factory.js';
+import { createSculptedCoastalIsland, setShadowFlags } from './_factory.js';
 
-export function createLaunchLandmark(mats, position, profile, modelLoader) {
+function createTikiBarStool(mats, seatTopY = 0.56) {
+  const stool = new THREE.Group();
+
+  const seat = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.21, 0.19, 0.055, 16),
+    mats.wood
+  );
+  seat.position.y = seatTopY - 0.027;
+  stool.add(seat);
+
+  const legH = Math.max(0.2, seatTopY - 0.04);
+  const legGeo = new THREE.CylinderGeometry(0.022, 0.018, legH, 8);
+  for (let i = 0; i < 4; i++) {
+    const ang = (i * Math.PI) / 2 + Math.PI / 4;
+    const leg = new THREE.Mesh(legGeo, mats.woodDark);
+    leg.position.set(Math.cos(ang) * 0.13, legH * 0.5, Math.sin(ang) * 0.13);
+    leg.rotation.z = -Math.cos(ang) * 0.09;
+    leg.rotation.x = Math.sin(ang) * 0.09;
+    stool.add(leg);
+  }
+
+  const footRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.145, 0.012, 8, 18),
+    mats.brass
+  );
+  footRing.rotation.x = Math.PI / 2;
+  footRing.position.y = Math.max(0.14, seatTopY * 0.34);
+  stool.add(footRing);
+
+  setShadowFlags(stool, true, true);
+  return stool;
+}
+
+export function createLaunchLandmark(mats, position, profile, modelLoader, onTerrainReady) {
   const group = new THREE.Group();
   group.position.set(position[0], position[1], position[2]);
-  const detail = profile ? profile.rockDetail : 3;
 
-  // 1. Spiaggia dorata scolpita con pendio dolce nel mare
-  const beach = createSculptedCoastalIsland(mats, 13.5, 16.0, 2.8, {
-    seed: 12,
+  // Fondale sabbioso sommerso morbido attorno al perimetro esterno del diorama
+  const seabedApron = createSculptedCoastalIsland(mats, 22.0, 21.0, 0.85, {
+    seed: 14,
     sandy: true,
-    plateau: 0.2,
-    segs: 34
+    plateau: 0.72,
+    segs: 32
   });
-  beach.position.set(4.0, 0, -1.5);
-  group.add(beach);
+  seabedApron.position.set(0, -1.25, 1.2);
+  group.add(seabedApron);
 
-  // Scogliera rocciosa frastagliata alle spalle della spiaggia
-  const cliffMain = createSculptedRock(mats, 6.8, 5.2, 6.2, 21, detail);
-  cliffMain.position.set(9.8, 2.2, -9.2);
-  group.add(cliffMain);
+  // Slot personaggio al Tiki Bar (davanti al bancone del Tiki Bar, rivolta verso l'utente)
+  const tikiCharAnchor = new THREE.Group();
+  tikiCharAnchor.visible = false;
+  group.add(tikiCharAnchor);
 
-  const cliffSub = createSculptedRock(mats, 4.4, 3.6, 4.0, 35, detail);
-  cliffSub.position.set(5.6, 1.4, -12.4);
-  group.add(cliffSub);
+  let idleGirlRef = null;
+  let readyPromise = Promise.resolve(null);
 
-  // Scogli bagnati sul bagnasciuga
-  const shoreRock1 = createSculptedRock(mats, 2.2, 1.4, 1.9, 44, Math.max(2, detail - 1));
-  shoreRock1.position.set(2.8, 0.5, 9.6);
-  const shoreRock2 = createSculptedRock(mats, 1.5, 0.95, 1.4, 52, Math.max(2, detail - 1));
-  shoreRock2.position.set(0.6, 0.3, 11.2);
-  group.add(shoreRock1, shoreRock2);
-
-  // Pini e cipressi mediterranei organici sulla scogliera
-  const tree1 = createOrganicTree(mats, 'pine', 1.25, 3);
-  tree1.position.set(8.8, 4.8, -8.5);
-  const tree2 = createOrganicTree(mats, 'cypress', 1.15, 7);
-  tree2.position.set(12.2, 4.2, -6.5);
-  group.add(tree1, tree2);
-
-  // 2. Pontile in legno vissuto su palafitte bagnate
-  const pier = new THREE.Group();
-  pier.position.set(-2.5, 0, 1.0);
-
-  // Travi longitudinali + assi distanziate con venature PBR
-  const beamGeo = new THREE.BoxGeometry(12.0, 0.22, 0.24);
-  for (const bz of [-1.2, 0, 1.2]) {
-    const beam = new THREE.Mesh(beamGeo, mats.woodDark);
-    beam.position.set(0, 1.38, bz);
-    pier.add(beam);
-  }
-  const plankGeo = new THREE.BoxGeometry(0.68, 0.1, 3.1);
-  for (let i = -7; i <= 7; i++) {
-    const plank = new THREE.Mesh(plankGeo, mats.wood);
-    plank.position.set(i * 0.78, 1.54 + Math.sin(i * 1.7) * 0.015, 0);
-    plank.rotation.z = Math.sin(i * 2.1) * 0.008;
-    pier.add(plank);
-  }
-
-  // Palafitte robuste (scure e umide alla base grazie al wetness shader!)
-  const postGeo = new THREE.CylinderGeometry(0.18, 0.22, 3.6, 10);
-  const postXs = [-5.4, -2.7, 0.0, 2.7, 5.4];
-  for (const px of postXs) {
-    for (const pz of [-1.35, 1.35]) {
-      const post = new THREE.Mesh(postGeo, mats.woodDark);
-      post.position.set(px, 0.55, pz);
-      pier.add(post);
-    }
-  }
-
-  // Bitte in ferro + cavi catenaria morbidi lungo i pali del molo
-  const bollardA = createBollard(mats);
-  bollardA.position.set(-5.0, 1.58, 1.25);
-  const bollardB = createBollard(mats);
-  bollardB.position.set(-0.2, 1.58, 1.25);
-  pier.add(bollardA, bollardB);
-
-  pier.add(
-    createCatenaryRope(mats, new THREE.Vector3(-5.4, 2.2, 1.35), new THREE.Vector3(-2.7, 2.2, 1.35), 0.38, 0.035),
-    createCatenaryRope(mats, new THREE.Vector3(-2.7, 2.2, 1.35), new THREE.Vector3(0.0, 2.2, 1.35), 0.35, 0.035),
-    createCatenaryRope(mats, new THREE.Vector3(-5.0, 1.9, 1.25), new THREE.Vector3(-5.8, 0.2, 2.4), 0.45, 0.032)
-  );
-
-  // Aste con bandierine in tessuto che sventolano
-  const mastGeo = new THREE.CylinderGeometry(0.055, 0.075, 4.2, 8);
-  const mastL = new THREE.Mesh(mastGeo, mats.steel);
-  mastL.position.set(-5.3, 3.6, -1.32);
-  const mastR = new THREE.Mesh(mastGeo, mats.steel);
-  mastR.position.set(3.4, 3.6, -1.32);
-  pier.add(mastL, mastR);
-
-  // Corda catenaria tra le due aste + festoni colorati
-  pier.add(createCatenaryRope(mats, new THREE.Vector3(-5.3, 5.4, -1.32), new THREE.Vector3(3.4, 5.4, -1.32), 0.65, 0.022));
-
-  const flags = [];
-  const flagMats = [mats.coral, mats.gold, mats.white, mats.turquoise];
-  const flagGeo = new THREE.PlaneGeometry(0.95, 0.52, 4, 1);
-  flagGeo.translate(0.47, 0, 0);
-
-  // Bandiere principali sulle due aste
-  const mainFlagL = new THREE.Mesh(flagGeo, mats.coral);
-  mainFlagL.position.set(-5.28, 5.2, -1.32);
-  const mainFlagR = new THREE.Mesh(flagGeo, mats.turquoise);
-  mainFlagR.position.set(3.42, 5.2, -1.32);
-  pier.add(mainFlagL, mainFlagR);
-  flags.push({ mesh: mainFlagL, phase: 0.2 }, { mesh: mainFlagR, phase: 1.6 });
-
-  // Piccoli gagliardetti lungo la corda
-  const pennantGeo = new THREE.ConeGeometry(0.24, 0.55, 3);
-  pennantGeo.rotateZ(Math.PI);
-  for (let f = 0; f < 7; f++) {
-    const t = (f + 1) / 8;
-    const pen = new THREE.Mesh(pennantGeo, flagMats[f % flagMats.length]);
-    pen.position.set(-5.3 + t * 8.7, 5.3 - Math.sin(t * Math.PI) * 0.65 - 0.26, -1.32);
-    pier.add(pen);
-    flags.push({ mesh: pen, phase: f * 0.8 + 0.5, isPennant: true });
-  }
-  setShadowFlags(pier, true, true);
-  group.add(pier);
-
-  // 3. Tavole da surf lucide piantate nella sabbia dorata
-  const sbGeo = new THREE.CapsuleGeometry(0.28, 1.55, 6, 12);
-  sbGeo.scale(1, 1, 0.16);
-  const sb1 = new THREE.Mesh(sbGeo, mats.coral);
-  sb1.position.set(4.8, 1.85, 4.4);
-  sb1.rotation.set(0.12, 0.45, -0.18);
-  const sb2 = new THREE.Mesh(sbGeo, mats.white);
-  sb2.position.set(5.9, 1.78, 5.0);
-  sb2.rotation.set(-0.08, -0.3, 0.14);
-  setShadowFlags(sb1, true, true);
-  setShadowFlags(sb2, true, true);
-  group.add(sb1, sb2);
-
-  // 4. Onda smeraldo traslucida che si alza davanti al molo
-  const waveGroup = new THREE.Group();
-  waveGroup.position.set(-10.2, 0.1, -5.8);
-  const waveArc = new THREE.Mesh(
-    new THREE.CylinderGeometry(3.0, 3.5, 11.2, 22, 4, true, 0, Math.PI * 0.82),
-    mats.waveSculpt
-  );
-  waveArc.rotation.z = Math.PI / 2;
-  waveArc.rotation.y = 0.26;
-  waveArc.position.y = -0.55;
-  waveGroup.add(waveArc);
-
-  const waveFoam = new THREE.Mesh(
-    new THREE.TorusGeometry(3.2, 0.3, 8, 22, Math.PI * 0.62),
-    mats.foam
-  );
-  waveFoam.rotation.y = 0.26;
-  waveFoam.position.set(0.3, 2.05, -0.4);
-  waveGroup.add(waveFoam);
-  group.add(waveGroup);
-
-  // Upgrade fotogrammetrico CC0 (Poly Haven) in background non bloccante
   if (modelLoader) {
-    modelLoader.placePolyHaven('rock_face_01', group, { x: 9.8, y: -0.6, z: -9.5, size: 14.5, rotY: 0.55, hideOnReady: cliffMain });
-    modelLoader.placePolyHaven('rock_09', group, { x: 2.8, y: -0.2, z: 9.6, size: 4.2, rotY: 0.9, hideOnReady: shoreRock1 });
-    modelLoader.placePolyHaven('rock_07', group, { x: 0.6, y: -0.2, z: 11.2, size: 2.9, rotY: -0.4, hideOnReady: shoreRock2 });
-    modelLoader.placePolyHaven('Barrel_02', pier, { x: 3.6, y: 1.56, z: 0.95, height: 1.05, rotY: 0.3 });
-    modelLoader.placePolyHaven('Barrel_02', pier, { x: 4.55, y: 1.56, z: 0.65, height: 0.95, rotY: 1.2 });
+    readyPromise = Promise.all([
+      modelLoader.loadDioramaBay(mats),
+      modelLoader.loadTikiBarGirl()
+    ]).then(([res, girlData]) => {
+      if (!res) return null;
+      group.add(res.wrapper);
+      group.updateMatrixWorld(true);
+
+      const raycaster = new THREE.Raycaster();
+      const down = new THREE.Vector3(0, -1, 0);
+      const origin = new THREE.Vector3();
+
+      const sampleGroundY = (wx, wz, fallbackY) => {
+        if (!res.terrainMeshes || res.terrainMeshes.length === 0) return fallbackY;
+        origin.set(wx, 25, wz);
+        raycaster.set(origin, down);
+        const hits = raycaster.intersectObjects(res.terrainMeshes, true);
+        return hits.length > 0 ? hits[0].point.y : fallbackY;
+      };
+
+      if (typeof onTerrainReady === 'function') {
+        onTerrainReady({ sampleGroundY });
+      }
+
+      // Monta il personaggio al Tiki Bar (se presente) con sgabello proporzionato
+      if (girlData && girlData.holder) {
+        const barX = -6.95;
+        const barZ = -3.15;
+        const barGroundY = sampleGroundY(barX, barZ, 0.56);
+
+        tikiCharAnchor.position.set(barX, barGroundY, barZ);
+        // Nel GLB il personaggio guarda verso +X: da (-6.95, -3.15) guarda dritto verso l'utente!
+        tikiCharAnchor.rotation.y = -0.15;
+
+        if (girlData.isSeated) {
+          // L'altezza seduta sotto le cosce è ~30% dell'altezza seduta totale (1.35 * 0.30 = 0.405m)
+          const stoolSeatH = 0.54;
+          const stool = createTikiBarStool(mats, stoolSeatH);
+          tikiCharAnchor.add(stool);
+          // Solleva leggermente il personaggio così i glutei poggiano sullo sgabello e i piedi sul poggiapiedi!
+          girlData.holder.position.y = stoolSeatH - girlData.height * 0.305;
+        }
+
+        tikiCharAnchor.add(girlData.holder);
+        tikiCharAnchor.visible = true;
+
+        if (!girlData.hasAnim) {
+          idleGirlRef = girlData.holder;
+        }
+      }
+
+      return res;
+    });
   }
 
   function update(time) {
-    for (let i = 0; i < flags.length; i++) {
-      const fl = flags[i];
-      if (fl.isPennant) {
-        fl.mesh.rotation.x = Math.sin(time * 4.4 + fl.phase) * 0.28;
-      } else {
-        fl.mesh.rotation.y = Math.sin(time * 3.8 + fl.phase) * 0.24;
-      }
+    // Micro-respiro naturale se il modello seduto è statico
+    if (idleGirlRef) {
+      idleGirlRef.rotation.y = Math.sin(time * 0.9) * 0.035;
     }
-    waveGroup.position.y = 0.1 + Math.sin(time * 1.65) * 0.3;
   }
 
-  return { group, update };
+  return { group, readyPromise, update };
 }

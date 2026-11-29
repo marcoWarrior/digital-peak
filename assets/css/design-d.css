@@ -1375,7 +1375,10 @@ html[data-design="D"] .dp-inner-status {
 
 @media (max-width: 860px) {
   html[data-design="D"] .nav-cta {
-    display: none;
+    display: inline-flex;
+    min-height: 40px;
+    padding: 0 10px;
+    font-size: 11px;
   }
   html[data-design="D"] .nav-toggle {
     display: flex;

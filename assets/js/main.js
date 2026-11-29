@@ -40,7 +40,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && isMenuOpen()) closeMenu(true);
 });
 window.addEventListener('resize', () => {
-  if (window.innerWidth > 860 && isMenuOpen()) closeMenu();
+  if (window.innerWidth >= 768 && isMenuOpen()) closeMenu();
 });
 
 // Chiudi il menu mobile al click sui link interni della nav

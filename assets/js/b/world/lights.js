@@ -1,19 +1,23 @@
 // ─────────────────────────────────────────────────────────────────────────
-//  lights.js — Digital Peak · Design B "Sunny Coast Realistic (PBR)"
-//  Luce dorata radente (Golden Hour dietro The Peak) con ombre direzionali
-//  morbide localizzate che seguono surfista e landmark attivo.
+//  lights.js — Digital Peak · Design B "POV Coastal Experience (PBR)"
+//  Luce dorata Golden Hour che si scalda progressivamente in un tramonto
+//  ambrato-corallo quando si raggiunge 09 · The Peak.
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from '../../../vendor/three.module.min.js';
 
-// Sole basso e caldo sull'orizzonte verso The Peak (destra-fondo come reference)
 export const SUN_DIRECTION = new THREE.Vector3(0.32, 0.23, -0.92).normalize();
+export const SUNSET_DIRECTION = new THREE.Vector3(0.18, 0.075, -0.981).normalize();
 
 export function createRealisticLights(scene, profile) {
-  // Rimbalzo fisico cielo pallido caldo / mare verde smeraldo-ottanio
+  const cHemiDay = new THREE.Color('#F3EBD8');
+  const cHemiSunset = new THREE.Color('#FFD3B0');
+  const cSunDay = new THREE.Color('#FFE4AC');
+  const cSunSunset = new THREE.Color('#FFA860');
+  const curSunDir = SUN_DIRECTION.clone();
+
   const hemi = new THREE.HemisphereLight('#F3EBD8', '#144D54', 0.92);
   scene.add(hemi);
 
-  // Luce solare calda Golden Hour con shadow frustum localizzato
   const sun = new THREE.DirectionalLight('#FFE4AC', 2.75);
   sun.position.set(SUN_DIRECTION.x * 85, SUN_DIRECTION.y * 85, SUN_DIRECTION.z * 85);
 
@@ -35,21 +39,26 @@ export function createRealisticLights(scene, profile) {
   scene.add(sun);
   scene.add(sun.target);
 
-  // Fill azzurro-mare morbido sul lato in ombra per scolpire i rilievi rocciosi
   const fill = new THREE.DirectionalLight('#86BCC4', 0.55);
   fill.position.set(-48, 26, 42);
   scene.add(fill);
 
-  function update(focusPos) {
+  function update(focusPos, sunsetBlend = 0) {
+    const s = Math.max(0, Math.min(1, sunsetBlend));
+    hemi.color.copy(cHemiDay).lerp(cHemiSunset, s);
+    sun.color.copy(cSunDay).lerp(cSunSunset, s);
+    sun.intensity = 2.75 + s * 0.35;
+    curSunDir.copy(SUN_DIRECTION).lerp(SUNSET_DIRECTION, s).normalize();
+
     if (!focusPos) return;
     sun.target.position.set(focusPos.x, 2, focusPos.z - 8);
     sun.position.set(
-      focusPos.x + SUN_DIRECTION.x * 78,
-      2 + SUN_DIRECTION.y * 78,
-      focusPos.z - 8 + SUN_DIRECTION.z * 78
+      focusPos.x + curSunDir.x * 78,
+      2 + curSunDir.y * 78,
+      focusPos.z - 8 + curSunDir.z * 78
     );
     sun.target.updateMatrixWorld();
   }
 
-  return { hemi, sun, fill, update };
+  return { hemi, sun, fill, curSunDir, update };
 }

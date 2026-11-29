@@ -1,259 +1,394 @@
 // ─────────────────────────────────────────────────────────────────────────
-//  scroll-rig.js — Digital Peak · Design B "Sunny Coast Realistic (PBR)"
-//  Le 7 tappe costiere, spline CatmullRomCurve3 e scrollytelling GSAP.
+//  scroll-rig.js — Digital Peak · Design B "POV Coastal Experience (PBR)"
+//  Navigazione POV interattiva comandata ESCLUSIVAMENTE da click/tap (zero
+//  avanzamento allo scroll verticale o rotella mouse!):
+//  - Ambiente 1 ('diorama'): 01 Studio & 02 Preparazione nella Baia Diorama
+//  - Ambiente 2 ('surf'): 03 Azione & Tappe 04..09 con arresto calibrato
+//    22–28 metri PRIMA e a lato di ogni baita/scoglio così l'asset 3D resta
+//    sempre ben visibile davanti di tre-quarti accanto alla card testo!
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from '../../../vendor/three.module.min.js';
 
-export const COASTAL_STOPS = [
+// I 7 punti isola (idx 0 = Baia Diorama; idx 1..6 = Tappe Costiere in mare)
+export const COASTAL_ISLANDS = [
+  { idx: 0, id: 'launch', landmarkPos: [0, 0, 0], islandRadius: 16.5, route: [0, 0, -14] },
+  { idx: 1, id: 'strategy', landmarkPos: [-28, 0, -88], islandRadius: 12.5, route: [-8.5, 0, -66] },
+  { idx: 2, id: 'leadgen', landmarkPos: [28, 0, -170], islandRadius: 14.0, route: [7.5, 0, -146] },
+  { idx: 3, id: 'ecommerce', landmarkPos: [-26, 0, -252], islandRadius: 14.0, route: [-7.5, 0, -228] },
+  { idx: 4, id: 'agentic-ai', landmarkPos: [24, 0, -334], islandRadius: 9.8, route: [7.5, 0, -312] },
+  { idx: 5, id: 'automation', landmarkPos: [-12, 0, -418], islandRadius: 11.5, route: [-5.5, 0, -390] },
+  { idx: 6, id: 'the-peak', landmarkPos: [10, 0, -522], islandRadius: 24.5, route: [2.5, 0, -482] }
+];
+
+// I 9 capitoli sequenziali (0..1 nello Stage 'diorama', 2..8 nello Stage 'surf')
+export const POV_CHAPTERS = [
   {
     idx: 0,
-    id: 'launch',
+    id: 'step-studio',
     code: '01',
-    name: 'LAUNCH',
-    subtitle: 'La Spiaggia & Il Molo',
+    name: 'STUDIO',
+    kind: 'step',
+    stage: 'diorama',
+    stepNum: 1,
     t: 0.0,
-    route: [0, 0, 0],
-    landmarkPos: [16, 0, -10],
-    islandRadius: 14.5,
-    landmarkSide: 'right',
-    panelSide: 'left',
-    camOffset: [-6.4, 5.0, 14.2],
-    lookOffset: [5.5, 2.2, -12]
+    landmarkIdx: 0,
+    eyePos: [0.0, 3.46, -2.5],
+    lookAt: [0.0, 2.7, -52.0]
   },
   {
     idx: 1,
-    id: 'strategy',
+    id: 'step-prep',
     code: '02',
-    name: 'STRATEGY & DNA',
-    subtitle: 'Il Faro & La Rosa dei Venti',
-    t: 1 / 6,
-    route: [-11, 0, -82],
-    landmarkPos: [-28, 0, -88],
-    islandRadius: 12.5,
-    landmarkSide: 'left',
-    panelSide: 'right',
-    camOffset: [6.8, 5.6, 15.0],
-    lookOffset: [-7.2, 4.0, -11]
+    name: 'PREPARAZIONE',
+    kind: 'step',
+    stage: 'diorama',
+    stepNum: 2,
+    t: 0.125,
+    landmarkIdx: 0,
+    eyePos: [-2.15, 1.62, -4.85],
+    lookAt: [-3.45, 0.36, -5.85]
   },
   {
     idx: 2,
-    id: 'leadgen',
+    id: 'step-azione',
     code: '03',
-    name: 'LEAD GEN B2B',
-    subtitle: 'Il Porto Commerciale',
-    t: 2 / 6,
-    route: [10, 0, -164],
-    landmarkPos: [28, 0, -170],
-    islandRadius: 14.0,
-    landmarkSide: 'right',
-    panelSide: 'left',
-    camOffset: [-6.8, 5.4, 15.0],
-    lookOffset: [7.2, 2.8, -11]
+    name: 'AZIONE',
+    kind: 'step',
+    stage: 'surf',
+    stepNum: 3,
+    t: 0.25,
+    landmarkIdx: 1,
+    stopZ: -25.0,
+    focalPoint: [0.0, 1.85, -58.0]
   },
   {
     idx: 3,
-    id: 'ecommerce',
+    id: 'strategy',
     code: '04',
-    name: 'ECOMMERCE & CRO',
-    subtitle: 'La Baia del Mercato',
-    t: 3 / 6,
-    route: [-10, 0, -246],
-    landmarkPos: [-26, 0, -252],
-    islandRadius: 14.0,
-    landmarkSide: 'left',
+    name: 'STRATEGY & DNA',
+    kind: 'bay',
+    stage: 'surf',
     panelSide: 'right',
-    camOffset: [6.4, 5.1, 14.0],
-    lookOffset: [-7.5, 2.8, -10]
+    t: 0.375,
+    landmarkIdx: 1,
+    // Faro a [-28, 0, -88]: ci fermiamo 22m prima (z=-66) puntando direttamente il Faro
+    stopZ: -66.0,
+    focalPoint: [-22.5, 5.6, -88.0],
+    focalPointMobile: [-26.5, 6.2, -88.0]
   },
   {
     idx: 4,
-    id: 'agentic-ai',
+    id: 'leadgen',
     code: '05',
-    name: 'AGENTIC AI',
-    subtitle: 'Lo Scoglio del Robot Navigatore',
-    t: 4 / 6,
-    route: [11, 0, -328],
-    landmarkPos: [24, 0, -334],
-    islandRadius: 9.8,
-    landmarkSide: 'right',
+    name: 'LEAD GEN B2B',
+    kind: 'bay',
+    stage: 'surf',
     panelSide: 'left',
-    camOffset: [-6.0, 4.7, 13.5],
-    lookOffset: [6.0, 3.2, -10]
+    t: 0.5,
+    landmarkIdx: 2,
+    // Porto a [28, 0, -170]: ci fermiamo 24m prima (z=-146) puntando il Porto e i pescherecci
+    stopZ: -146.0,
+    focalPoint: [21.5, 3.8, -169.0],
+    focalPointMobile: [24.5, 4.2, -169.0]
   },
   {
     idx: 5,
-    id: 'automation',
+    id: 'ecommerce',
     code: '06',
-    name: 'AUTOMATION & WEB',
-    subtitle: 'I Cantieri & Le Chiuse',
-    t: 5 / 6,
-    route: [-7, 0, -410],
-    landmarkPos: [-7, 0, -418],
-    islandRadius: 11.0,
-    landmarkSide: 'both',
+    name: 'ECOMMERCE & CRO',
+    kind: 'bay',
+    stage: 'surf',
     panelSide: 'right',
-    camOffset: [5.5, 5.6, 15.2],
-    lookOffset: [-1.5, 3.0, -14]
+    t: 0.625,
+    landmarkIdx: 3,
+    // Mercato & Carrello a [-26, 0, -252]: ci fermiamo 24m prima (z=-228) puntando Carrello e Mercato
+    stopZ: -228.0,
+    focalPoint: [-20.5, 3.2, -253.0],
+    focalPointMobile: [-23.5, 3.4, -253.0]
   },
   {
     idx: 6,
-    id: 'the-peak',
+    id: 'agentic-ai',
     code: '07',
-    name: 'THE PEAK',
-    subtitle: 'L\'Onda Gigante & La Vetta',
-    t: 1.0,
-    route: [0, 0, -492],
-    landmarkPos: [0, 0, -522],
-    islandRadius: 24.5,
-    landmarkSide: 'center',
+    name: 'AGENTIC AI',
+    kind: 'bay',
+    stage: 'surf',
     panelSide: 'left',
-    camOffset: [-5.2, 6.0, 17.5],
-    lookOffset: [2.2, 5.6, -24]
+    t: 0.75,
+    landmarkIdx: 4,
+    // Scoglio Robot AI a [24, 0, -334]: ci fermiamo 22m prima (z=-312) inquadrando il Robot di fronte!
+    stopZ: -312.0,
+    focalPoint: [20.5, 4.5, -334.0],
+    focalPointMobile: [23.2, 4.8, -334.0]
+  },
+  {
+    idx: 7,
+    id: 'automation',
+    code: '08',
+    name: 'AUTOMATION & WEB',
+    kind: 'bay',
+    stage: 'surf',
+    panelSide: 'right',
+    t: 0.875,
+    landmarkIdx: 5,
+    // Canale & Chiuse a [-12, 0, -418]: ci fermiamo 28m prima (z=-390) puntando Chiuse e Pale
+    stopZ: -390.0,
+    focalPoint: [-11.5, 4.4, -418.0],
+    focalPointMobile: [-12.0, 4.6, -418.0]
+  },
+  {
+    idx: 8,
+    id: 'the-peak',
+    alias: '07-peak',
+    code: '09',
+    name: 'THE PEAK',
+    kind: 'bay',
+    stage: 'surf',
+    panelSide: 'left',
+    t: 1.0,
+    landmarkIdx: 6,
+    // Tramonto sull'orizzonte aperto e branco di delfini: ci fermiamo a z=-482
+    stopZ: -482.0,
+    focalPoint: [11.0, 2.4, -516.0],
+    focalPointMobile: [9.5, 2.5, -516.0]
   }
 ];
 
-export function createCoastalSpline() {
-  const points = COASTAL_STOPS.map(
-    (s) => new THREE.Vector3(s.route[0], s.route[1], s.route[2])
-  );
-  return new THREE.CatmullRomCurve3(points, false, 'catmullrom', 0.5);
+export function resolveChapterIndex(target) {
+  if (typeof target === 'number' && Number.isFinite(target)) {
+    return Math.max(0, Math.min(POV_CHAPTERS.length - 1, Math.trunc(target)));
+  }
+  if (typeof target === 'string') {
+    const clean = target.trim().toLowerCase();
+    if (clean === '07-peak' || clean === 'the-peak' || clean === 'peak') {
+      return POV_CHAPTERS.length - 1;
+    }
+    const byKey = POV_CHAPTERS.findIndex((c) => c.id === clean || c.alias === clean);
+    if (byKey !== -1) return byKey;
+    const parsed = parseInt(clean, 10);
+    if (Number.isFinite(parsed)) {
+      return Math.max(0, Math.min(POV_CHAPTERS.length - 1, parsed));
+    }
+  }
+  return 0;
 }
 
-export class ScrollRig {
-  constructor(spline, scrollTrackEl, profile) {
+export function createSurfSpline() {
+  return new THREE.CatmullRomCurve3(
+    [
+      new THREE.Vector3(0.0, 0, -14.0),   // ingresso in mare aperto
+      new THREE.Vector3(0.0, 0, -25.0),   // 03 Azione
+      new THREE.Vector3(-8.5, 0, -66.0),  // 04 Stop Strategy (22m prima del Faro)
+      new THREE.Vector3(-9.5, 0, -94.0),  // sfilata a lato del Faro
+      new THREE.Vector3(7.5, 0, -146.0),  // 05 Stop Lead Gen (24m prima del Porto)
+      new THREE.Vector3(8.5, 0, -176.0),  // sfilata a lato del Porto
+      new THREE.Vector3(-7.5, 0, -228.0), // 06 Stop eCommerce (24m prima del Carrello)
+      new THREE.Vector3(-8.5, 0, -258.0), // sfilata a lato del Mercato
+      new THREE.Vector3(7.5, 0, -312.0),  // 07 Stop Agentic AI (22m prima del Robot)
+      new THREE.Vector3(8.0, 0, -340.0),  // sfilata a lato dello Scoglio Robot
+      new THREE.Vector3(-5.5, 0, -390.0), // 08 Stop Automation (28m prima delle Chiuse)
+      new THREE.Vector3(-11.5, 0, -420.0),// passaggio attraverso le Chiuse aperte!
+      new THREE.Vector3(2.5, 0, -482.0)   // 09 Stop The Peak (davanti all'Arco e alla Vetta)
+    ],
+    false,
+    'catmullrom',
+    0.45
+  );
+}
+
+// Ricerca monotona precisa del parametro u sulla spline corrispondente a targetZ
+function findSplineUForZ(spline, targetZ) {
+  let lo = 0.0;
+  let hi = 1.0;
+  const pt = new THREE.Vector3();
+  for (let iter = 0; iter < 28; iter++) {
+    const mid = (lo + hi) * 0.5;
+    spline.getPointAt(mid, pt);
+    // Lungo la spline Z decresce monotonicamente da -14 a -482
+    if (pt.z > targetZ) {
+      lo = mid;
+    } else {
+      hi = mid;
+    }
+  }
+  return (lo + hi) * 0.5;
+}
+
+function smoothstep(edge0, edge1, x) {
+  const t = Math.max(0, Math.min(1, (x - edge0) / Math.max(0.0001, edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
+export class PovScrollRig {
+  constructor(spline, profile) {
     this.spline = spline;
-    this.scrollTrackEl = scrollTrackEl;
     this.profile = profile;
 
+    // Calcola il surfU esatto al centimetro per ogni capitolo 'surf' (2..8)
+    for (let i = 2; i < POV_CHAPTERS.length; i++) {
+      POV_CHAPTERS[i].surfU = findSplineUForZ(this.spline, POV_CHAPTERS[i].stopZ);
+    }
+
+    this.targetChapterIdx = 0;
+    this.activeChapterIdx = 0;
     this.targetProgress = 0;
     this.progress = 0;
     this.velocity = 0;
-    this.activeStopIdx = 0;
-    this.scrollTriggerInstance = null;
 
-    this._pos = new THREE.Vector3();
-    this._tan = new THREE.Vector3();
-    this._camOffset = new THREE.Vector3();
-    this._lookOffset = new THREE.Vector3();
-    this._camPos = new THREE.Vector3();
-    this._lookPos = new THREE.Vector3();
+    this._surfPos = new THREE.Vector3();
+    this._surfTan = new THREE.Vector3(0, 0, -1);
+    this._eyePos = new THREE.Vector3();
+    this._lookTarget = new THREE.Vector3();
   }
 
   init() {
-    const gsap = window.gsap;
-    const ScrollTrigger = window.ScrollTrigger;
+    // Nessun listener scroll/wheel: l'avanzamento avviene solo tramite goToChapter()!
+  }
 
-    if (gsap && ScrollTrigger && this.scrollTrackEl) {
-      gsap.registerPlugin(ScrollTrigger);
-      this.scrollTriggerInstance = ScrollTrigger.create({
-        trigger: this.scrollTrackEl,
-        start: 'top top',
-        end: 'bottom bottom',
-        scrub: this.profile.reducedMotion ? false : 0.9,
-        onUpdate: (self) => {
-          this.targetProgress = Math.max(0, Math.min(1, self.progress));
-        }
-      });
-    } else {
-      const onScroll = () => {
-        const maxScroll = Math.max(
-          1,
-          document.documentElement.scrollHeight - window.innerHeight
-        );
-        this.targetProgress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
-      };
-      window.addEventListener('scroll', onScroll, { passive: true });
-      this._fallbackScroll = onScroll;
-      onScroll();
+  setDioramaHeights(studioGroundY, prepGroundY) {
+    if (typeof studioGroundY === 'number' && Number.isFinite(studioGroundY)) {
+      POV_CHAPTERS[0].eyePos[1] = studioGroundY + 1.68;
+    }
+    if (typeof prepGroundY === 'number' && Number.isFinite(prepGroundY)) {
+      POV_CHAPTERS[1].eyePos[1] = prepGroundY + 1.38;
+      POV_CHAPTERS[1].lookAt[1] = prepGroundY + 0.14;
     }
   }
 
-  scrollToStop(idx) {
-    const clamped = Math.max(0, Math.min(COASTAL_STOPS.length - 1, idx));
-    const t = COASTAL_STOPS[clamped].t;
-    const maxScroll = Math.max(
-      1,
-      document.documentElement.scrollHeight - window.innerHeight
-    );
-    window.scrollTo({
-      top: Math.round(t * maxScroll),
-      behavior: this.profile.reducedMotion ? 'auto' : 'smooth'
-    });
+  goToChapter(idx, options = {}) {
+    const clamped = resolveChapterIndex(idx);
+    this.targetChapterIdx = clamped;
+    this.targetProgress = POV_CHAPTERS[clamped].t;
+    if (options.immediate || this.profile.reducedMotion) {
+      this.progress = this.targetProgress;
+      this.activeChapterIdx = clamped;
+      this.velocity = 0;
+    }
   }
 
-  sampleStopOffsets(progress) {
-    const scaled = progress * (COASTAL_STOPS.length - 1);
-    const i0 = Math.min(COASTAL_STOPS.length - 2, Math.max(0, Math.floor(scaled)));
-    const i1 = i0 + 1;
-    const frac = scaled - i0;
-    const s = frac * frac * (3 - 2 * frac);
-
-    const a = COASTAL_STOPS[i0];
-    const b = COASTAL_STOPS[i1];
-
-    this._camOffset.set(
-      a.camOffset[0] + (b.camOffset[0] - a.camOffset[0]) * s,
-      a.camOffset[1] + (b.camOffset[1] - a.camOffset[1]) * s,
-      a.camOffset[2] + (b.camOffset[2] - a.camOffset[2]) * s
-    );
-    this._lookOffset.set(
-      a.lookOffset[0] + (b.lookOffset[0] - a.lookOffset[0]) * s,
-      a.lookOffset[1] + (b.lookOffset[1] - a.lookOffset[1]) * s,
-      a.lookOffset[2] + (b.lookOffset[2] - a.lookOffset[2]) * s
-    );
+  // Alias compatibilità
+  scrollToChapter(idx, options = {}) {
+    this.goToChapter(idx, options);
   }
 
-  update(dt, camera, mouseX, mouseY) {
+  _sampleSurfSegment(p) {
+    const clampedP = Math.max(POV_CHAPTERS[2].t, Math.min(1, p));
+    let i0 = 2;
+    while (i0 < POV_CHAPTERS.length - 2 && clampedP > POV_CHAPTERS[i0 + 1].t) {
+      i0++;
+    }
+    const a = POV_CHAPTERS[i0];
+    const b = POV_CHAPTERS[i0 + 1];
+    const s = smoothstep(a.t, b.t, clampedP);
+    const surfU = a.surfU + (b.surfU - a.surfU) * s;
+    const isNarrow =
+      (typeof window !== 'undefined' && window.innerWidth < 860) ||
+      !!(this.profile && this.profile.isMobile);
+    const fpA = (isNarrow && a.focalPointMobile) || a.focalPoint;
+    const fpB = (isNarrow && b.focalPointMobile) || b.focalPoint;
+    return {
+      surfU,
+      focalX: fpA[0] + (fpB[0] - fpA[0]) * s,
+      focalY: fpA[1] + (fpB[1] - fpA[1]) * s,
+      focalZ: fpA[2] + (fpB[2] - fpA[2]) * s
+    };
+  }
+
+  sample(dt, waveHeightFn, time, carveOffset = 0, worldStage = 'diorama') {
     const prev = this.progress;
     if (this.profile.reducedMotion) {
       this.progress = this.targetProgress;
     } else {
-      const k = 1 - Math.exp(-dt * 7.5);
+      // Movimento fluido e cinematografico tra le destinazioni cliccate
+      const speed = worldStage === 'diorama' ? 4.2 : 3.1;
+      const k = 1 - Math.exp(-dt * speed);
       this.progress += (this.targetProgress - this.progress) * k;
+      if (Math.abs(this.targetProgress - this.progress) < 0.0004) {
+        this.progress = this.targetProgress;
+      }
     }
 
     this.velocity = (this.progress - prev) / Math.max(0.001, dt);
-    this.activeStopIdx = Math.round(this.progress * (COASTAL_STOPS.length - 1));
-
     const p = Math.max(0, Math.min(1, this.progress));
-    this.spline.getPointAt(p, this._pos);
-    this.spline.getTangentAt(p, this._tan);
-    this.sampleStopOffsets(p);
 
-    const mobileScale = this.profile.isMobile ? 0.55 : 1.0;
-    const swayX = (mouseX - 0.5) * 3.0 * mobileScale;
-    const swayY = (mouseY - 0.5) * 1.3 * mobileScale;
+    // Capitolo attivo (limitato allo stage corrente)
+    let bestIdx = this.targetChapterIdx;
+    let bestDist = Infinity;
+    const startIdx = worldStage === 'diorama' ? 0 : 2;
+    const endIdx = worldStage === 'diorama' ? 1 : POV_CHAPTERS.length - 1;
+    for (let i = startIdx; i <= endIdx; i++) {
+      const d = Math.abs(p - POV_CHAPTERS[i].t);
+      if (d < bestDist) {
+        bestDist = d;
+        bestIdx = i;
+      }
+    }
+    this.activeChapterIdx = bestIdx;
 
-    this._camPos.set(
-      this._pos.x + this._camOffset.x * mobileScale + swayX,
-      this._pos.y + this._camOffset.y + swayY,
-      this._pos.z + this._camOffset.z
-    );
-    this._lookPos.set(
-      this._pos.x + this._lookOffset.x * mobileScale + swayX * 0.4,
-      this._pos.y + this._lookOffset.y,
-      this._pos.z + this._lookOffset.z
-    );
+    const c0 = POV_CHAPTERS[0];
+    const c1 = POV_CHAPTERS[1];
 
-    camera.position.lerp(this._camPos, this.profile.reducedMotion ? 1 : Math.min(1, dt * 8));
-    camera.lookAt(this._lookPos);
+    if (worldStage === 'diorama') {
+      // Movimento tra 01 Studio (terrazza vista mare) e 02 Preparazione (battigia tavola)
+      const s = smoothstep(c0.t, c1.t, Math.min(c1.t, p));
+      this._eyePos.set(
+        c0.eyePos[0] + (c1.eyePos[0] - c0.eyePos[0]) * s,
+        c0.eyePos[1] + (c1.eyePos[1] - c0.eyePos[1]) * s,
+        c0.eyePos[2] + (c1.eyePos[2] - c0.eyePos[2]) * s
+      );
+      this._lookTarget.set(
+        c0.lookAt[0] + (c1.lookAt[0] - c0.lookAt[0]) * s,
+        c0.lookAt[1] + (c1.lookAt[1] - c0.lookAt[1]) * s,
+        c0.lookAt[2] + (c1.lookAt[2] - c0.lookAt[2]) * s
+      );
+      this._surfPos.set(this._eyePos.x, 0, this._eyePos.z);
+      this._surfTan.set(0, 0, -1);
+
+      return {
+        progress: p,
+        velocity: this.velocity,
+        activeChapterIdx: this.activeChapterIdx,
+        chapter: POV_CHAPTERS[this.activeChapterIdx],
+        inWaterBlend: 0,
+        prepBlend: s,
+        studioBlend: 1 - s,
+        eyePos: this._eyePos,
+        lookTarget: this._lookTarget,
+        boardPos: this._surfPos,
+        boardTan: this._surfTan
+      };
+    }
+
+    // Stage 'surf' (03 Azione -> 09 The Peak): posizione esatta sulla spline!
+    const seg = this._sampleSurfSegment(p);
+    this.spline.getPointAt(seg.surfU, this._surfPos);
+    this.spline.getTangentAt(seg.surfU, this._surfTan);
+
+    // Leggero carve reattivo quando si è in movimento o col mouse
+    const boardX = this._surfPos.x + carveOffset * 0.45;
+    const boardZ = this._surfPos.z;
+    const waveY = waveHeightFn(boardX, boardZ, time);
+
+    this._surfPos.set(boardX, waveY, boardZ);
+    this._eyePos.set(boardX, waveY + 1.52, boardZ);
+    this._lookTarget.set(seg.focalX, waveY + seg.focalY, seg.focalZ);
 
     return {
       progress: p,
       velocity: this.velocity,
-      activeStopIdx: this.activeStopIdx,
-      surferPos: this._pos,
-      surferTan: this._tan
+      activeChapterIdx: this.activeChapterIdx,
+      chapter: POV_CHAPTERS[this.activeChapterIdx],
+      inWaterBlend: 1,
+      prepBlend: 0,
+      studioBlend: 0,
+      eyePos: this._eyePos,
+      lookTarget: this._lookTarget,
+      boardPos: this._surfPos,
+      boardTan: this._surfTan
     };
   }
 
   destroy() {
-    if (this.scrollTriggerInstance) {
-      this.scrollTriggerInstance.kill();
-      this.scrollTriggerInstance = null;
-    }
-    if (this._fallbackScroll) {
-      window.removeEventListener('scroll', this._fallbackScroll);
-    }
+    // Nessun listener esterno da rimuovere
   }
 }

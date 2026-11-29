@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────────────────
-//  preloader.js — Digital Peak · Design A "Sunny Coast"
-//  Gestisce il preloader #dpPreloader con avanzamento reale e fade-out pulito.
+//  preloader.js — Digital Peak · Design B "Sunny Coast Realistic (PBR)"
+//  Gestisce il preloader #dpPreloader con avanzamento reale e fade-out.
 // ─────────────────────────────────────────────────────────────────────────
 
 export class PreloaderController {
@@ -10,7 +10,7 @@ export class PreloaderController {
     this.pct = document.getElementById('dpPrePct');
     this.value = 0;
     this.done = false;
-    this.safetyTimer = window.setTimeout(() => this.complete(), 5000);
+    this.safetyTimer = window.setTimeout(() => this.complete(), 5500);
   }
 
   set(progress) {

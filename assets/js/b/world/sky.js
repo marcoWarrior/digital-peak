@@ -1,11 +1,10 @@
 // ─────────────────────────────────────────────────────────────────────────
-//  sky.js — Digital Peak · Design B "Sunny Coast Realistic (PBR)"
-//  Cielo atmosferico Golden Hour mediterraneo (celeste pallido in alto ->
-//  foschia champagne-oro sull'orizzonte -> sole caldo dietro The Peak) +
-//  generazione PMREM Environment Map a runtime.
+//  sky.js — Digital Peak · Design B "POV Coastal Experience (PBR)"
+//  Cielo atmosferico che sfuma dolcemente dal Golden Hour mediterraneo a un
+//  tramonto caldo dorato-corallo sull'orizzonte arrivando a 09 · The Peak.
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from '../../../vendor/three.module.min.js';
-import { SUN_DIRECTION } from './lights.js';
+import { SUN_DIRECTION, SUNSET_DIRECTION } from './lights.js';
 import { FOG_COLOR } from '../core/renderer.js';
 
 const SKY_VERT = `
@@ -24,26 +23,28 @@ const SKY_FRAG = `
   uniform vec3 uSeaBounceColor;
   uniform vec3 uSunColor;
   uniform vec3 uSunDir;
+  uniform float uSunsetBlend;
   varying vec3 vDir;
 
   void main() {
     vec3 dir = normalize(vDir);
     float y = dir.y;
 
-    vec3 skyCol = mix(uHorizonColor, uMidSkyColor, smoothstep(0.0, 0.22, max(y, 0.0)));
-    skyCol = mix(skyCol, uZenithColor, smoothstep(0.18, 0.85, max(y, 0.0)));
+    vec3 skyCol = mix(uHorizonColor, uMidSkyColor, smoothstep(0.0, 0.24, max(y, 0.0)));
+    skyCol = mix(skyCol, uZenithColor, smoothstep(0.20, 0.85, max(y, 0.0)));
 
-    // Scattering Mie caldo attorno al sole basso sull'orizzonte
     vec3 sunD = normalize(uSunDir);
     float sunDot = max(dot(dir, sunD), 0.0);
-    float wideHalo = pow(sunDot, 4.5) * 0.42;
-    float tightHalo = pow(sunDot, 36.0) * 0.65;
-    float sunDisc = smoothstep(0.9968, 0.9992, sunDot);
+    float wideHalo = pow(sunDot, mix(4.5, 3.2, uSunsetBlend)) * mix(0.42, 0.72, uSunsetBlend);
+    float tightHalo = pow(sunDot, mix(36.0, 22.0, uSunsetBlend)) * mix(0.65, 0.95, uSunsetBlend);
+    float discStart = mix(0.9968, 0.9942, uSunsetBlend);
+    float discEnd = mix(0.9992, 0.9978, uSunsetBlend);
+    float sunDisc = smoothstep(discStart, discEnd, sunDot);
 
-    skyCol += uSunColor * (wideHalo + tightHalo) * smoothstep(-0.08, 0.14, y);
-    skyCol += vec3(1.0, 0.98, 0.88) * sunDisc * 2.8;
+    skyCol += uSunColor * (wideHalo + tightHalo) * smoothstep(-0.08, 0.18, y);
+    vec3 discCol = mix(vec3(1.0, 0.98, 0.88), vec3(1.0, 0.92, 0.72), uSunsetBlend);
+    skyCol += discCol * sunDisc * mix(2.8, 3.6, uSunsetBlend);
 
-    // Emisfero inferiore per riflessi marini PMREM
     vec3 lowerCol = mix(uHorizonColor, uSeaBounceColor, smoothstep(0.0, -0.35, y));
     vec3 finalCol = mix(lowerCol, skyCol, smoothstep(-0.02, 0.02, y));
 
@@ -64,13 +65,13 @@ function createSkyShaderMaterial() {
       uHorizonColor: { value: new THREE.Color(FOG_COLOR) },
       uSeaBounceColor: { value: new THREE.Color('#0E4F55') },
       uSunColor: { value: new THREE.Color('#FFD985') },
-      uSunDir: { value: SUN_DIRECTION.clone() }
+      uSunDir: { value: SUN_DIRECTION.clone() },
+      uSunsetBlend: { value: 0.0 }
     }
   });
 }
 
 export function createRealisticSkyAndEnv(renderer, scene, profile) {
-  // 1. PMREM Environment Map generata a runtime
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
   const envScene = new THREE.Scene();
@@ -83,13 +84,22 @@ export function createRealisticSkyAndEnv(renderer, scene, profile) {
   envDome.material.dispose();
   pmrem.dispose();
 
-  // 2. Cupola cielo visibile
   const skyGeo = new THREE.SphereGeometry(580, 28, 16);
   const skyMat = createSkyShaderMaterial();
   const skyMesh = new THREE.Mesh(skyGeo, skyMat);
   scene.add(skyMesh);
 
-  // 3. Velature nuvolose dorate ad alta quota (molto tenui come nella reference)
+  const cZenDay = new THREE.Color('#6EA3B8');
+  const cZenSet = new THREE.Color('#3D547A');
+  const cMidDay = new THREE.Color('#B7D0CA');
+  const cMidSet = new THREE.Color('#DF9478');
+  const cHorDay = new THREE.Color(FOG_COLOR);
+  const cHorSet = new THREE.Color('#F2A872');
+  const cSunDay = new THREE.Color('#FFD985');
+  const cSunSet = new THREE.Color('#FF8844');
+  const cCloudDay = new THREE.Color('#FFF6E4');
+  const cCloudSet = new THREE.Color('#FFCDA8');
+
   const puffGeo = new THREE.SphereGeometry(1, 10, 8);
   const puffMat = new THREE.MeshStandardMaterial({
     color: '#FFF6E4',
@@ -136,8 +146,22 @@ export function createRealisticSkyAndEnv(renderer, scene, profile) {
   cloudMesh.instanceMatrix.needsUpdate = true;
   scene.add(cloudMesh);
 
-  function update(time, cameraPos) {
+  function update(time, cameraPos, sunsetBlend = 0) {
     skyMesh.position.set(cameraPos.x, 0, cameraPos.z);
+
+    const s = Math.max(0, Math.min(1, sunsetBlend));
+    skyMat.uniforms.uSunsetBlend.value = s;
+    skyMat.uniforms.uZenithColor.value.copy(cZenDay).lerp(cZenSet, s);
+    skyMat.uniforms.uMidSkyColor.value.copy(cMidDay).lerp(cMidSet, s);
+    skyMat.uniforms.uHorizonColor.value.copy(cHorDay).lerp(cHorSet, s);
+    skyMat.uniforms.uSunColor.value.copy(cSunDay).lerp(cSunSet, s);
+    skyMat.uniforms.uSunDir.value.copy(SUN_DIRECTION).lerp(SUNSET_DIRECTION, s).normalize();
+    puffMat.color.copy(cCloudDay).lerp(cCloudSet, s);
+
+    if (scene.fog) {
+      scene.fog.color.copy(skyMat.uniforms.uHorizonColor.value);
+    }
+
     if (profile.reducedMotion) return;
 
     for (let c = 0; c < clusters.length; c++) {

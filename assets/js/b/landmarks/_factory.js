@@ -399,7 +399,7 @@ export function createDistantCoastBackdrop(scene, mats, stops) {
   const buoys = new THREE.InstancedMesh(buoyGeo, mats.coral, buoyCount);
   const buoyList = [];
   for (let i = 0; i < buoyCount; i++) {
-    const frac = i / Math.max(1, buoyCount - 1);
+    const frac = (i / Math.max(1, buoyCount - 1)) * 0.84;
     const si = Math.min(stops.length - 2, Math.floor(frac * (stops.length - 1)));
     const lf = frac * (stops.length - 1) - si;
     const a = stops[si].route;

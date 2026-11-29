@@ -1,8 +1,8 @@
 // ─────────────────────────────────────────────────────────────────────────
-//  05-agentic-ai.js — Tappa 5: AGENTIC AI (Lo Scoglio del Robot Navigatore)
-//  Scoglio granitico FBM scosceso in mezzo al mare con un robot navigatore
-//  amichevole in metallo spazzolato e ceramica seduto sulla roccia, giunti
-//  meccanici sferici, binocolo con lenti ottiche riflettenti e segnali AI.
+//  05-agentic-ai.js — Tappa 07: AGENTIC AI (Lo Scoglio del Robot Navigatore)
+//  Scoglio granitico in mezzo al mare con il robot navigatore seduto
+//  perfettamente a contatto con la roccia reale (calcolato via Raycaster sia
+//  sullo scoglio procedurale sia su rock_09 fotogrammetrico, senza anelli).
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from '../../../vendor/three.module.min.js';
 import { createSculptedRock, setShadowFlags } from './_factory.js';
@@ -12,9 +12,9 @@ export function createAgenticAiLandmark(mats, position, profile, modelLoader) {
   group.position.set(position[0], position[1], position[2]);
   const detail = profile ? profile.rockDetail : 3;
 
-  // 1. Faraglione / isolotto granitico FBM scolpito con scogli minori attorno
-  const mainRock = createSculptedRock(mats, 6.2, 5.4, 6.4, 73, detail);
-  mainRock.position.set(0, 1.4, 0);
+  // 1. Faraglione / isolotto granitico con scogli minori attorno
+  const mainRock = createSculptedRock(mats, 5.4, 4.0, 5.8, 73, detail);
+  mainRock.position.set(0, 1.0, 0);
   const subRock1 = createSculptedRock(mats, 4.2, 3.2, 3.8, 81, detail);
   subRock1.position.set(4.8, 0.6, -3.4);
   const subRock2 = createSculptedRock(mats, 3.6, 2.6, 3.4, 89, detail);
@@ -25,10 +25,9 @@ export function createAgenticAiLandmark(mats, position, profile, modelLoader) {
 
   // 2. Robot Navigatore in metallo spazzolato e ceramica seduto sullo scoglio
   const robot = new THREE.Group();
-  robot.position.set(-0.6, 5.45, 0.4);
-  robot.rotation.y = -Math.PI * 0.42;
+  robot.position.set(-0.6, 4.2, 0.4);
+  robot.rotation.y = -Math.PI * 0.22;
 
-  // Bacino + busto metallico spazzolato arrotondato
   const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.92, 0.65, 16), mats.robotJoint);
   pelvis.position.y = 0.35;
   robot.add(pelvis);
@@ -37,7 +36,6 @@ export function createAgenticAiLandmark(mats, position, profile, modelLoader) {
   torso.position.y = 1.6;
   robot.add(torso);
 
-  // Pettorale in ceramica bianca + nucleo ottico cyan
   const chestPlate = new THREE.Mesh(new THREE.BoxGeometry(1.38, 1.12, 0.42), mats.robotBody);
   chestPlate.position.set(0, 1.72, 0.88);
   const coreRing = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.06, 8, 18), mats.chrome);
@@ -46,7 +44,7 @@ export function createAgenticAiLandmark(mats, position, profile, modelLoader) {
   coreOrb.position.set(0, 1.74, 1.1);
   robot.add(chestPlate, coreRing, coreOrb);
 
-  // Gambe articolate con giunti sferici in titanio sedute a penzoloni dallo scoglio
+  // Gambe articolate sedute a penzoloni dallo scoglio
   const jointGeo = new THREE.SphereGeometry(0.28, 10, 10);
   const thighGeo = new THREE.CylinderGeometry(0.26, 0.22, 1.15, 12);
   const shinGeo = new THREE.CylinderGeometry(0.21, 0.18, 1.18, 12);
@@ -68,7 +66,6 @@ export function createAgenticAiLandmark(mats, position, profile, modelLoader) {
     robot.add(hip, thigh, knee, shin, foot);
   }
 
-  // Collo articolato + Testa girevole con visiera ottica e binocolo
   const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.34, 0.45, 12), mats.robotJoint);
   neck.position.y = 2.75;
   robot.add(neck);
@@ -80,7 +77,6 @@ export function createAgenticAiLandmark(mats, position, profile, modelLoader) {
   headShell.scale.set(1.12, 0.92, 0.96);
   headGroup.add(headShell);
 
-  // Visiera scura riflettente con lenti/occhi luminosi
   const visor = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.62, 0.34), mats.robotLens);
   visor.position.set(0, 0.04, 0.78);
   headGroup.add(visor);
@@ -92,7 +88,6 @@ export function createAgenticAiLandmark(mats, position, profile, modelLoader) {
   eyeR.position.set(0.36, 0.06, 0.95);
   headGroup.add(eyeL, eyeR);
 
-  // Binocolo dettagliato (doppio barilotto in ottone/acciaio + lenti ottiche riflettenti)
   const binoGroup = new THREE.Group();
   binoGroup.position.set(0, 0.02, 1.28);
   const barrelGeo = new THREE.CylinderGeometry(0.22, 0.28, 0.92, 12);
@@ -113,7 +108,6 @@ export function createAgenticAiLandmark(mats, position, profile, modelLoader) {
   binoGroup.add(bridge);
   headGroup.add(binoGroup);
 
-  // Antenna sensore con sfera dorata in cima alla testa
   const antMast = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.075, 1.25, 8), mats.chrome);
   antMast.position.y = 1.38;
   const antDish = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.04, 8, 16), mats.brass);
@@ -124,7 +118,6 @@ export function createAgenticAiLandmark(mats, position, profile, modelLoader) {
   headGroup.add(antMast, antDish, antOrb);
   robot.add(headGroup);
 
-  // Braccia articolate con giunti sferici (entrambe reggono il binocolo come nella reference!)
   const upperArmGeo = new THREE.CylinderGeometry(0.2, 0.18, 0.95, 10);
   const foreArmGeo = new THREE.CylinderGeometry(0.17, 0.15, 0.92, 10);
   const arms = [];
@@ -149,33 +142,85 @@ export function createAgenticAiLandmark(mats, position, profile, modelLoader) {
   setShadowFlags(robot, true, true);
   group.add(robot);
 
-  // 3. Anelli segnale AI eleganti che tracciano la corrente più veloce
-  const signalRings = [];
-  for (let i = 0; i < 3; i++) {
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(1.15 + i * 0.72, 0.065, 8, 24),
-      new THREE.MeshBasicMaterial({
-        color: i % 2 === 0 ? '#5EEAF0' : '#FFE082',
-        transparent: true,
-        opacity: 0.6
-      })
-    );
-    ring.position.set(-6.0 - i * 3.4, 2.4 - i * 0.42, 1.2 - i * 2.2);
-    ring.rotation.y = Math.PI * 0.35;
-    group.add(ring);
-    signalRings.push({ mesh: ring, phase: i * 0.33 });
+  const robotSlot = new THREE.Group();
+  robotSlot.position.copy(robot.position);
+  robotSlot.rotation.y = robot.rotation.y;
+  group.add(robotSlot);
+
+  // Appoggia esattamente il bacino del robot sulla sommità reale dello scoglio
+  function seatRobotFlushOnRock(rockTarget) {
+    if (!rockTarget) return;
+    group.updateMatrixWorld(true);
+    rockTarget.updateMatrixWorld(true);
+
+    const raycaster = new THREE.Raycaster();
+    const down = new THREE.Vector3(0, -1, 0);
+    const origin = new THREE.Vector3();
+
+    // Cerca la seduta naturale più alta attorno al centro-fronte dello scoglio
+    let bestScore = -Infinity;
+    let bestX = -0.6;
+    let bestZ = 0.4;
+    let bestLocalY = 4.2;
+
+    for (const lx of [-1.1, -0.85, -0.55]) {
+      for (const lz of [0.45, 0.75, 1.05]) {
+        origin.set(group.position.x + lx, group.position.y + 25, group.position.z + lz);
+        raycaster.set(origin, down);
+        const hits = raycaster.intersectObject(rockTarget, true);
+        if (hits.length > 0) {
+          const localY = hits[0].point.y - group.position.y;
+          const score = localY + (-lx * 0.15 + lz * 0.18);
+          if (score > bestScore) {
+            bestScore = score;
+            bestX = lx;
+            bestZ = lz;
+            bestLocalY = localY;
+          }
+        }
+      }
+    }
+
+    // Campionamento a 5 punti sotto il bacino (raggio 0.35m) per evitare qualsiasi fessura d'aria!
+    let minPelvisRockY = bestLocalY;
+    for (const [ox, oz] of [[-0.32, 0], [0.32, 0], [0, -0.32], [0, 0.32]]) {
+      origin.set(group.position.x + bestX + ox, group.position.y + 25, group.position.z + bestZ + oz);
+      raycaster.set(origin, down);
+      const h = raycaster.intersectObject(rockTarget, true);
+      if (h.length > 0) {
+        minPelvisRockY = Math.min(minPelvisRockY, h[0].point.y - group.position.y);
+      }
+    }
+
+    // Incassa leggermente la base del bacino (-0.16m) nella roccia così è seduto saldamente!
+    const finalY = minPelvisRockY - 0.16;
+    robot.position.set(bestX, finalY, bestZ);
+    robotSlot.position.set(bestX, finalY, bestZ);
   }
 
-  // Scogli fotogrammetrici CC0 Poly Haven + slot opzionale assets/models/robot.glb
+  // Seduta immediata sullo scoglio procedurale iniziale
+  seatRobotFlushOnRock(mainRock);
+
+  // Scogli fotogrammetrici CC0 Poly Haven: appena rock_09 è pronto, ricalcola l'appoggio esatto!
   if (modelLoader) {
-    modelLoader.placePolyHaven('rock_09', group, { x: 0.0, y: -0.8, z: 0.0, size: 12.2, rotY: 0.4, hideOnReady: mainRock });
+    modelLoader
+      .placePolyHaven('rock_09', group, {
+        x: 0.0,
+        y: -0.6,
+        z: 0.0,
+        size: 12.6,
+        scaleVec: [1.22, 1.82, 1.12],
+        rotY: 0.4,
+        hideOnReady: mainRock
+      })
+      .then((mountedRock) => {
+        if (mountedRock) {
+          seatRobotFlushOnRock(mountedRock);
+        }
+      });
+
     modelLoader.placePolyHaven('rock_07', group, { x: 4.8, y: -0.6, z: -3.4, size: 7.4, rotY: 1.6, hideOnReady: subRock1 });
     modelLoader.placePolyHaven('rock_09', group, { x: -4.6, y: -0.5, z: 3.6, size: 6.2, rotY: -1.1, hideOnReady: subRock2 });
-
-    const robotSlot = new THREE.Group();
-    robotSlot.position.set(-0.6, 5.45, 0.4);
-    robotSlot.rotation.y = -Math.PI * 0.42;
-    group.add(robotSlot);
     modelLoader.mountHeroSlot('robot', robotSlot, robot, { targetHeight: 4.2 });
   }
 
@@ -185,13 +230,6 @@ export function createAgenticAiLandmark(mats, position, profile, modelLoader) {
     antDish.rotation.z = time * 1.4;
     arms[0].rotation.y = Math.sin(time * 0.82) * 0.12;
     arms[1].rotation.y = Math.sin(time * 0.82) * 0.12;
-
-    for (let i = 0; i < signalRings.length; i++) {
-      const sr = signalRings[i];
-      const p = (time * 0.6 + sr.phase) % 1;
-      sr.mesh.scale.setScalar(0.85 + p * 0.55);
-      sr.mesh.material.opacity = Math.sin(p * Math.PI) * 0.65;
-    }
   }
 
   return { group, update };
