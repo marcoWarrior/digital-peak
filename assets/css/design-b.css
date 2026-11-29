@@ -2075,14 +2075,16 @@ html[data-design="B"] .dpb-contact-host .f-input { font-size: 15px; }
   html[data-design="B"] .dpb-btn { font-size: 14px; }
 }
 
-/* ─── CARD THE PEAK: centrata nella scena (desktop) ─── */
-html[data-design="B"] .dpb-panel-peak {
+/* ─── CARD THE PEAK & AZIONE: centrate e ampie nella scena ─── */
+html[data-design="B"] .dpb-panel-peak,
+html[data-design="B"] .dpb-panel-action {
   justify-content: center;
   align-items: center;
 }
 
 @media (min-width: 768px) {
-  html[data-design="B"] .dpb-card-peak {
+  html[data-design="B"] .dpb-card-peak,
+  html[data-design="B"] .dpb-panel-action .dpb-pov-card {
     width: min(640px, 68vw);
     max-width: 680px;
     padding: 32px 36px 34px;
@@ -2091,22 +2093,59 @@ html[data-design="B"] .dpb-panel-peak {
     margin: auto;
   }
 
-  html[data-design="B"] .dpb-panel-peak .dpb-title-md {
+  html[data-design="B"] .dpb-panel-peak .dpb-title-md,
+  html[data-design="B"] .dpb-panel-action .dpb-pov-title {
     font-size: clamp(28px, 3.2vw, 42px);
     margin-bottom: 12px;
   }
 
-  html[data-design="B"] .dpb-panel-peak .dpb-desc {
+  html[data-design="B"] .dpb-panel-peak .dpb-desc,
+  html[data-design="B"] .dpb-panel-action .dpb-pov-desc {
     font-size: 17px;
+    line-height: 1.6;
+    margin-bottom: 22px;
   }
 }
 
 @media (max-width: 767px) {
-  html[data-design="B"] .dpb-card-peak {
+  html[data-design="B"] .dpb-card-peak,
+  html[data-design="B"] .dpb-panel-action .dpb-pov-card {
     width: calc(100vw - 24px);
     max-width: 100%;
     border-radius: 20px;
     padding: 20px 18px 22px;
     margin: 0 auto;
   }
+}
+
+/* ─── NAVBAR DESKTOP: "Chi siamo" e "Servizi" centrati ─── */
+@media (min-width: 768px) {
+  html[data-design="B"] .nav-inner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+  }
+
+  html[data-design="B"] .nav-logo {
+    justify-self: start;
+  }
+
+  html[data-design="B"] .nav-links {
+    justify-self: center;
+    margin-left: 0;
+  }
+
+  html[data-design="B"] .nav-actions {
+    justify-self: end;
+  }
+}
+
+/* ─── CARD POV (01..03): topbar con bottone Riduci a destra + Preparazione CTA a destra ─── */
+html[data-design="B"] .dpb-panel-pov .dpb-card-topbar {
+  justify-content: flex-end;
+}
+
+html[data-design="B"] .dpb-panel[data-chapter-idx="1"] .dpb-pov-footer,
+html[data-design="B"] .dpb-panel[data-chapter-idx="2"] .dpb-pov-footer {
+  justify-content: flex-end;
 }

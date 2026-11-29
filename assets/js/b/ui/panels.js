@@ -25,6 +25,7 @@ const B_I18N = {
     b_prep_btn: '🏄 Prepara la Tavola',
     b_prep_done: '✓ Tavola Pronta',
     b_enter_water: '🌊 Entra in Acqua',
+    b_surf_btn: 'Surfa',
     b_forward: 'Avanti →',
     b_back_bay: '← Baia',
     b_prev_bay: '← Indietro',
@@ -61,6 +62,7 @@ const B_I18N = {
     b_prep_btn: '🏄 Prepare Surfboard',
     b_prep_done: '✓ Board Ready',
     b_enter_water: '🌊 Enter the Water',
+    b_surf_btn: 'Surf',
     b_forward: 'Next →',
     b_back_bay: '← Bay',
     b_prev_bay: '← Back',
@@ -97,6 +99,7 @@ const B_I18N = {
     b_prep_btn: '🏄 Preparar la Tabla',
     b_prep_done: '✓ Tabla Lista',
     b_enter_water: '🌊 Entrar al Agua',
+    b_surf_btn: 'Surfea',
     b_forward: 'Siguiente →',
     b_back_bay: '← Bahía',
     b_prev_bay: '← Atrás',
@@ -354,7 +357,6 @@ export function buildPovHomeShell(handlers) {
       <section class="dpb-panel dpb-panel-pov is-active" data-chapter-idx="0">
         <div class="dpb-pov-card">
           <div class="dpb-card-topbar">
-            <span class="dpb-badge" data-b-i18n="b_step1_kicker">01 · STUDIO</span>
             ${renderCollapseBtn()}
           </div>
           <div class="dpb-card-body">
@@ -374,7 +376,6 @@ export function buildPovHomeShell(handlers) {
       <section class="dpb-panel dpb-panel-pov" data-chapter-idx="1">
         <div class="dpb-pov-card">
           <div class="dpb-card-topbar">
-            <span class="dpb-badge" data-b-i18n="b_step2_kicker">02 · PREPARAZIONE</span>
             ${renderCollapseBtn()}
           </div>
           <div class="dpb-card-body">
@@ -382,19 +383,17 @@ export function buildPovHomeShell(handlers) {
               <h2 class="dpb-pov-title" data-i18n="method_2_title">Preparazione</h2>
               <p class="dpb-pov-desc" data-i18n="method_2_text">Costruiamo l'infrastruttura tecnologica. Integriamo CRM, marketing automation e sistemi di tracciamento affinché nessun dato e nessuna opportunità vengano dispersi.</p>
               <div class="dpb-pov-footer">
-                <button type="button" class="dpb-btn dpb-btn-primary" id="dpbPrepActionBtn" data-b-i18n="b_prep_btn">🏄 Prepara la Tavola</button>
-                <button type="button" class="dpb-btn-step-next" data-jump-chapter="2" data-b-i18n="b_forward">Avanti →</button>
+                <button type="button" class="dpb-btn dpb-btn-primary" data-jump-chapter="2" data-b-i18n="b_enter_water">🌊 Entra in Acqua</button>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- STEP 03 · AZIONE (Laterale sinistra su PC, riducibile) -->
-      <section class="dpb-panel dpb-panel-pov" data-chapter-idx="2">
+      <!-- STEP 03 · AZIONE (Centrata e ampia come THE PEAK, riducibile) -->
+      <section class="dpb-panel dpb-panel-pov dpb-panel-action" data-chapter-idx="2">
         <div class="dpb-pov-card">
           <div class="dpb-card-topbar">
-            <span class="dpb-badge" data-b-i18n="b_step3_kicker">03 · AZIONE</span>
             ${renderCollapseBtn()}
           </div>
           <div class="dpb-card-body">
@@ -402,8 +401,7 @@ export function buildPovHomeShell(handlers) {
               <h2 class="dpb-pov-title" data-i18n="method_3_title">Azione</h2>
               <p class="dpb-pov-desc" data-i18n="method_3_text">Cavalchiamo l'onda. Attiviamo strategie di acquisizione mirate e ottimizziamo i tassi di conversione in modo continuo, con un focus ossessivo sull'esecuzione.</p>
               <div class="dpb-pov-footer">
-                <button type="button" class="dpb-btn dpb-btn-primary" data-jump-chapter="3" data-b-i18n="b_enter_water">🌊 Entra in Acqua</button>
-                <button type="button" class="dpb-btn-step-next" data-jump-chapter="3" data-b-i18n="b_forward">Avanti →</button>
+                <button type="button" class="dpb-btn dpb-btn-primary" data-jump-chapter="3" data-b-i18n="b_surf_btn">Surfa</button>
               </div>
             </div>
           </div>
@@ -416,7 +414,6 @@ export function buildPovHomeShell(handlers) {
           <div class="dpb-card-topbar">
             <div class="dpb-topbar-left">
               <span class="dpb-badge">STRATEGY</span>
-              <span class="dpb-sub-tag" data-b-bay-sub="3">Il Promontorio del Faro</span>
             </div>
             ${renderCollapseBtn()}
           </div>
@@ -441,7 +438,6 @@ export function buildPovHomeShell(handlers) {
           <div class="dpb-card-topbar">
             <div class="dpb-topbar-left">
               <span class="dpb-badge">LEAD GEN</span>
-              <span class="dpb-sub-tag" data-b-bay-sub="4">Il Porto Commerciale</span>
             </div>
             ${renderCollapseBtn()}
           </div>
@@ -471,7 +467,6 @@ export function buildPovHomeShell(handlers) {
           <div class="dpb-card-topbar">
             <div class="dpb-topbar-left">
               <span class="dpb-badge">ECOMMERCE</span>
-              <span class="dpb-sub-tag" data-b-bay-sub="5">La Baia del Mercato</span>
             </div>
             ${renderCollapseBtn()}
           </div>
@@ -501,7 +496,6 @@ export function buildPovHomeShell(handlers) {
           <div class="dpb-card-topbar">
             <div class="dpb-topbar-left">
               <span class="dpb-badge">AI</span>
-              <span class="dpb-sub-tag" data-b-bay-sub="6">Lo Scoglio del Robot AI</span>
             </div>
             ${renderCollapseBtn()}
           </div>
@@ -531,7 +525,6 @@ export function buildPovHomeShell(handlers) {
           <div class="dpb-card-topbar">
             <div class="dpb-topbar-left">
               <span class="dpb-badge">AUTOMATION</span>
-              <span class="dpb-sub-tag" data-b-bay-sub="7">I Cantieri &amp; Le Chiuse</span>
             </div>
             ${renderCollapseBtn()}
           </div>
@@ -565,7 +558,6 @@ export function buildPovHomeShell(handlers) {
           <div class="dpb-card-topbar">
             <div class="dpb-topbar-left">
               <span class="dpb-badge dpb-badge-gold">THE PEAK</span>
-              <span class="dpb-sub-tag" data-b-bay-sub="8">Tramonto sull'Orizzonte &amp; Delfini</span>
             </div>
             ${renderCollapseBtn()}
           </div>
@@ -646,12 +638,6 @@ export function buildPovHomeShell(handlers) {
     if (e.target.closest('#dpbBinoToggle') || e.target.closest('#dpbBinoExitBtn')) {
       if (handlers.onToggleBinoculars) handlers.onToggleBinoculars();
       return;
-    }
-    if (e.target.closest('#dpbPrepActionBtn')) {
-      if (handlers.onTriggerPrep) handlers.onTriggerPrep();
-      const btn = document.getElementById('dpbPrepActionBtn');
-      const dict = B_I18N[getLang()] || B_I18N.it;
-      if (btn) btn.textContent = dict.b_prep_done;
     }
   });
 

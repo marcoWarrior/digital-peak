@@ -90,7 +90,5 @@ server.listen(PORT, HOST, () => {
   console.log('\n  Digital Peak — Server locale attivo');
   console.log('  ──────────────────────────────────────────────────────────');
   console.log(`  Versione B (POV 1st-Person 3D): http://localhost:${PORT}/?design=B`);
-  console.log(`  Backup B (POV Snapshot prec.):  http://localhost:${PORT}/?design=B-backup`);
-  console.log(`  Versione D (Peak Run 3D Surf):  http://localhost:${PORT}/?design=D`);
   console.log('  Premi Ctrl+C per fermare il server.\n');
 });

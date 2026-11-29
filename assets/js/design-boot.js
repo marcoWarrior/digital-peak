@@ -6,7 +6,7 @@
 (function (win, doc) {
   'use strict';
 
-  var VALID_DESIGNS = ['B', 'B-BACKUP', 'D'];
+  var VALID_DESIGNS = ['B'];
   var STORAGE_KEY = 'dp_design';
   var DEFAULT_DESIGN = 'B';
 
