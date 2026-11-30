@@ -23,6 +23,7 @@ export const CUSTOM_GLB_PATHS = {
   diorama: 'assets/models/assets_glb/dae_diorama_-_by_the_ocean.glb',
   surfboard: 'assets/models/assets_glb/prancha_de_surf_surfboard.glb',
   maleHand: 'assets/models/assets_glb/male_hand.glb',
+  lighthouse: 'assets/models/assets_glb/lighthouse.glb',
   tikiGirlCandidates: [
     'assets/models/assets_glb/woman_sitting_v7.glb',
     'assets/models/assets_glb/beach_girl.glb',
@@ -313,6 +314,88 @@ export class CoastalModelLoader {
       height: targetHeight,
       hasAnim: !!(gltf.animations && gltf.animations.length > 0)
     };
+  }
+
+  // ── 5. Loader dedicato Faro + Scoglio GLB (assets/models/assets_glb/lighthouse.glb) ──
+  // Centra l'asse della torre del faro sull'origine del gruppo, immerge la base
+  // della scogliera sotto il pelo dell'acqua e calibra i materiali PBR.
+  async loadLighthouseGlb(targetHeight = 22.0) {
+    const gltf = await this.loadRaw(CUSTOM_GLB_PATHS.lighthouse);
+    if (!gltf || !gltf.scene) return null;
+
+    const holder = new THREE.Group();
+    const lighthouseScene = gltf.scene.clone(true);
+    lighthouseScene.updateMatrixWorld(true);
+
+    let towerMesh = null;
+    let glassMesh = null;
+
+    lighthouseScene.traverse((obj) => {
+      if (!obj.isMesh) return;
+      const nm = obj.name || '';
+      if (nm.indexOf('Lighthouse_Lighthouse') !== -1) towerMesh = obj;
+      if (nm.indexOf('Lighthouse_Glass') !== -1) glassMesh = obj;
+
+      // Estende il bordo inferiore della roccia (local Z < 0.35) verso il fondale (-4.0)
+      // così la scogliera è sempre ben radicata in mare anche nei cavi d'onda.
+      if (nm.indexOf('Lighthouse_Rock') !== -1 && obj.geometry && !obj.geometry.userData.skirtExtended) {
+        const geo = obj.geometry.clone();
+        const pos = geo.attributes.position;
+        if (pos) {
+          for (let i = 0; i < pos.count; i++) {
+            const z = pos.getZ(i);
+            if (z < 0.35) {
+              pos.setZ(i, z - 3.8);
+            }
+          }
+          pos.needsUpdate = true;
+          geo.computeVertexNormals();
+        }
+        geo.userData.skirtExtended = true;
+        obj.geometry = geo;
+      }
+
+      // Corregge il metallicFactor eccessivo da export FBX su roccia e muratura
+      if (nm.indexOf('Glass') === -1 && obj.material) {
+        const mat = obj.material.clone();
+        if (!mat.metalnessMap && typeof mat.metalness === 'number') {
+          mat.metalness = Math.min(mat.metalness, 0.08);
+        }
+        if (!mat.roughnessMap && typeof mat.roughness === 'number') {
+          mat.roughness = Math.max(mat.roughness, 0.72);
+        }
+        obj.material = mat;
+      }
+    });
+
+    const fullBox = new THREE.Box3().setFromObject(lighthouseScene);
+    const towerBox = towerMesh ? new THREE.Box3().setFromObject(towerMesh) : fullBox;
+    const glassBox = glassMesh ? new THREE.Box3().setFromObject(glassMesh) : null;
+
+    const towerCenter = new THREE.Vector3();
+    towerBox.getCenter(towerCenter);
+
+    const topY = Math.max(fullBox.max.y, towerBox.max.y, 1);
+    const scale = targetHeight / topY;
+
+    // Immergiamo quota y=0 nativa di 0.45m sotto il livello medio del mare
+    const sinkY = -0.45;
+    lighthouseScene.scale.setScalar(scale);
+    lighthouseScene.position.set(
+      -towerCenter.x * scale,
+      sinkY,
+      -towerCenter.z * scale
+    );
+
+    let lanternY = targetHeight * 0.88;
+    if (glassBox) {
+      const glassCenter = new THREE.Vector3();
+      glassBox.getCenter(glassCenter);
+      lanternY = glassCenter.y * scale + sinkY;
+    }
+
+    holder.add(lighthouseScene);
+    return { holder, lanternY };
   }
 
   // Normalizza un modello generico (centrato su XZ, appoggiato a y=0)

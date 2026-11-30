@@ -1,12 +1,11 @@
 // ─────────────────────────────────────────────────────────────────────────
 //  pov-rig.js — Digital Peak · Design B "POV Coastal Experience (PBR)"
 //  Elementi visivi in Prima Persona puliti (zero avatar, zero piedi, zero
-//  braccio con bussola/orologio):
-//  1) Step 01 STUDIO: Binocolo 3D ottico sollevabile davanti agli occhi
-//  2) Step 02 PREPARAZIONE: Solo la Tavola GLB (prancha_de_surf_surfboard.glb)
+//  binocolo):
+//  1) Step 02 PREPARAZIONE: Solo la Tavola GLB (prancha_de_surf_surfboard.glb)
 //     sulla sabbia asciutta + la Mano realistica GLB (male_hand.glb) che passa
 //     il wax sul deck
-//  3) Step 03 AZIONE: Tavola da surf GLB sotto la visuale POV che taglia l'acqua
+//  2) Step 03 AZIONE: Tavola da surf GLB sotto la visuale POV che taglia l'acqua
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from '../../../vendor/three.module.min.js';
 
@@ -38,44 +37,12 @@ export function createFirstPersonRig(scene, camera, mats, profile, modelLoader) 
     metalness: 0.02
   });
 
-  // ═══════════════════════════════════════════════════════════════════════
-  // 1. BINOCOLO 3D MONTATO SULLA CAMERA (Step 01 — STUDIO)
-  // ═══════════════════════════════════════════════════════════════════════
-  const binoRig = new THREE.Group();
-  binoRig.position.set(0, -0.34, -0.26);
-  binoRig.visible = false;
-
-  const barrelGeo = new THREE.CylinderGeometry(0.052, 0.064, 0.2, 16);
-  barrelGeo.rotateX(Math.PI / 2);
-  const ringGeo = new THREE.TorusGeometry(0.056, 0.006, 8, 20);
-  const lensGeo = new THREE.CylinderGeometry(0.05, 0.05, 0.01, 16);
-  lensGeo.rotateX(Math.PI / 2);
-
-  for (const bx of [-0.068, 0.068]) {
-    const barrel = new THREE.Mesh(barrelGeo, mats.rubber);
-    barrel.position.x = bx;
-    const brassFront = new THREE.Mesh(ringGeo, mats.brass);
-    brassFront.position.set(bx, 0, -0.095);
-    const brassBack = new THREE.Mesh(ringGeo, mats.brass);
-    brassBack.position.set(bx, 0, 0.095);
-    const glassLens = new THREE.Mesh(lensGeo, mats.glass);
-    glassLens.position.set(bx, 0, -0.098);
-    binoRig.add(barrel, brassFront, brassBack, glassLens);
-  }
-  const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.16, 10), mats.brass);
-  hinge.rotation.x = Math.PI / 2;
-  const focusWheel = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.04, 12), mats.brass);
-  focusWheel.rotation.x = Math.PI / 2;
-  focusWheel.position.z = 0.02;
-  binoRig.add(hinge, focusWheel);
-  camera.add(binoRig);
-
   if (!camera.parent) {
     scene.add(camera);
   }
 
   // ═══════════════════════════════════════════════════════════════════════
-  // 2. PREPARAZIONE SULLA SABBIA ASCIUTTA (Step 02: Solo Tavola GLB + Mano Wax)
+  // 1. PREPARAZIONE SULLA SABBIA ASCIUTTA (Step 02: Solo Tavola GLB + Mano Wax)
   // ═══════════════════════════════════════════════════════════════════════
   const prepStation = new THREE.Group();
   // Piazzola libera di sabbia asciutta sul diorama (nessuna sovrapposizione con castello/capannina)
@@ -103,7 +70,7 @@ export function createFirstPersonRig(scene, camera, mats, profile, modelLoader) 
   scene.add(prepStation);
 
   // ═══════════════════════════════════════════════════════════════════════
-  // 3. TAVOLA DA SURF GLB IN 1ª PERSONA (Step 03+)
+  // 2. TAVOLA DA SURF GLB IN 1ª PERSONA (Step 03+)
   // ═══════════════════════════════════════════════════════════════════════
   const surfPovRig = new THREE.Group();
   surfPovRig.visible = false;
@@ -182,18 +149,8 @@ export function createFirstPersonRig(scene, camera, mats, profile, modelLoader) 
     );
   }
 
-  function update(dt, time, sampleState, zoomBlend, carveInput, worldStage = 'diorama') {
-    // ── 1. Binocolo 3D (visibile durante la salita/discesa verso gli occhi) ──
-    if (zoomBlend > 0.01 && zoomBlend < 0.92) {
-      binoRig.visible = true;
-      const lift = Math.min(1, zoomBlend / 0.85);
-      binoRig.position.set(0, -0.28 + lift * 0.25, -0.26 + lift * 0.08);
-      binoRig.rotation.x = (1 - lift) * -0.45;
-    } else {
-      binoRig.visible = false;
-    }
-
-    // ── 2. Tavola GLB + Mano GLB Waxing col PALMO sul deck (solo Stage Diorama) ──
+  function update(dt, time, sampleState, zoomBlend, carveInput, worldStage = 'diorama', wavesPaused = false) {
+    // ── 1. Tavola GLB + Mano GLB Waxing col PALMO sul deck (solo Stage Diorama) ──
     waxBoost = Math.max(0, waxBoost - dt * 0.55);
     const showPrep = worldStage === 'diorama';
     prepStation.visible = showPrep;
@@ -209,13 +166,13 @@ export function createFirstPersonRig(scene, camera, mats, profile, modelLoader) 
       waxOverlay.visible = true;
     }
 
-    // ── 3. Tavola GLB in Prima Persona durante il Surf (Stage Surf 03..09) ──
+    // ── 2. Tavola GLB in Prima Persona durante il Surf (Stage Surf 03..09) ──
     const inWater = worldStage === 'surf';
     surfPovRig.visible = inWater;
-    sprayMesh.visible = inWater;
+    sprayMesh.visible = inWater && !wavesPaused;
 
     const lerpK = profile.reducedMotion ? 1 : Math.min(1, dt * 7.0);
-    smoothCarve += (carveInput - smoothCarve) * lerpK;
+    smoothCarve += ((wavesPaused ? 0 : carveInput) - smoothCarve) * lerpK;
 
     if (inWater) {
       const bp = sampleState.boardPos;
@@ -230,30 +187,31 @@ export function createFirstPersonRig(scene, camera, mats, profile, modelLoader) 
       surfPovRig.rotation.y = smoothYaw;
 
       const speedBoost = Math.min(1, Math.abs(sampleState.velocity) * 14);
-      surfBoardHolder.rotation.z = -smoothCarve * 0.26;
-      surfBoardHolder.rotation.x = Math.sin(time * 2.5) * 0.04 - speedBoost * 0.07;
+      surfBoardHolder.rotation.z = wavesPaused ? 0 : -smoothCarve * 0.26;
+      surfBoardHolder.rotation.x = wavesPaused ? 0 : Math.sin(time * 2.5) * 0.04 - speedBoost * 0.07;
 
-      for (let i = 0; i < sprayCount; i++) {
-        const p = particles[i];
-        p.life += dt * (1.35 + speedBoost * 0.9);
-        if (p.life >= 1) {
-          resetSpray(p, surfPovRig.position, smoothYaw, smoothCarve);
-        } else if (!profile.reducedMotion) {
-          p.pos.addScaledVector(p.vel, dt);
-          p.vel.y -= 5.8 * dt;
+      if (!wavesPaused) {
+        for (let i = 0; i < sprayCount; i++) {
+          const p = particles[i];
+          p.life += dt * (1.35 + speedBoost * 0.9);
+          if (p.life >= 1) {
+            resetSpray(p, surfPovRig.position, smoothYaw, smoothCarve);
+          } else if (!profile.reducedMotion) {
+            p.pos.addScaledVector(p.vel, dt);
+            p.vel.y -= 5.8 * dt;
+          }
+          const s = Math.max(0.001, Math.sin(p.life * Math.PI) * (0.65 + speedBoost * 0.55));
+          dummy.position.copy(p.pos);
+          dummy.scale.setScalar(s);
+          dummy.updateMatrix();
+          sprayMesh.setMatrixAt(i, dummy.matrix);
         }
-        const s = Math.max(0.001, Math.sin(p.life * Math.PI) * (0.65 + speedBoost * 0.55));
-        dummy.position.copy(p.pos);
-        dummy.scale.setScalar(s);
-        dummy.updateMatrix();
-        sprayMesh.setMatrixAt(i, dummy.matrix);
+        sprayMesh.instanceMatrix.needsUpdate = true;
       }
-      sprayMesh.instanceMatrix.needsUpdate = true;
     }
   }
 
   return {
-    binoRig,
     prepStation,
     surfPovRig,
     readyPromise: Promise.all(glbPromises),

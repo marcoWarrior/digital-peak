@@ -102,10 +102,6 @@ export function createLeadGenLandmark(mats, position, profile, modelLoader) {
   land.position.set(5.0, 0, 0);
   group.add(land);
 
-  const tree = createOrganicTree(mats, 'pine', 1.15, 23);
-  tree.position.set(10.5, 3.4, -6.4);
-  group.add(tree);
-
   // Banchina in pietra calcarea con bordo scolpito + molo centrale d'attracco
   const quay = new THREE.Mesh(new THREE.BoxGeometry(9.2, 1.85, 19.0), mats.limestone);
   quay.position.set(0.6, 1.0, 0);

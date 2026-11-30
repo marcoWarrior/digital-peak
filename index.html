@@ -4,6 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="assets/js/design-boot.js"></script>
+<style>
+  /* Anti-FOUC immediato all'avvio della Home Page */
+  #dpPreloader {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(155deg, #27636C 0%, #7BA7AC 48%, #EFE5C8 100%);
+  }
+  html[data-design="B"]:not([data-b-fallback="1"]) header.hero,
+  html[data-design="B"]:not([data-b-fallback="1"]) section.section,
+  html[data-design="B"]:not([data-b-fallback="1"]) footer.site-footer {
+    display: none !important;
+  }
+</style>
 <title data-i18n="meta_title_home">Digital Peak — Growth Without Limits</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,7 +47,7 @@
 
     <ul class="nav-links" id="navLinks">
       <li><a href="#about" data-target="#about" data-i18n="nav_about">Chi Siamo</a></li>
-      <li><a href="#services" data-target="#services" data-i18n="nav_services">Servizi</a></li>
+      <li><a href="pages/servizi.html" data-i18n="nav_services">Servizi</a></li>
     </ul>
 
     <div class="nav-actions">
@@ -284,7 +301,7 @@
         <h3 class="footer-heading" data-i18n="footer_nav">Navigazione</h3>
         <ul class="footer-list">
           <li><a href="#about" data-target="#about" data-i18n="nav_about">Chi Siamo</a></li>
-          <li><a href="#services" data-target="#services" data-i18n="nav_services">Servizi</a></li>
+          <li><a href="pages/servizi.html" data-i18n="nav_services">Servizi</a></li>
           <li><a href="#contact" data-target="#contact" data-i18n="nav_contact">Contatti</a></li>
         </ul>
       </div>

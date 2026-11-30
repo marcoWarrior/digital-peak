@@ -25,7 +25,7 @@ const B_I18N = {
     b_prep_btn: '🏄 Prepara la Tavola',
     b_prep_done: '✓ Tavola Pronta',
     b_enter_water: '🌊 Entra in Acqua',
-    b_surf_btn: 'Surfa',
+    b_surf_btn: 'Servizi',
     b_forward: 'Avanti →',
     b_back_bay: '← Baia',
     b_prev_bay: '← Indietro',
@@ -33,7 +33,11 @@ const B_I18N = {
     b_card_min: 'Riduci',
     b_card_open: 'Apri',
     b_gh_desktop: 'Tieni cliccato e trascina per esplorare a 360°',
-    b_gh_touch: 'Trascina con un dito per esplorare intorno a te',
+    b_gh_touch: 'Puoi esplorare intorno a te',
+    b_set_title: 'Impostazioni',
+    b_set_audio: 'Audio ambientale',
+    b_set_vol: 'Volume',
+    b_set_waves: 'Movimento onde',
     b_hs_studio: '01 · Binocolo',
     b_hs_prep: '02 · Tavola',
     b_hs_action: '03 · Entra in Acqua',
@@ -62,7 +66,7 @@ const B_I18N = {
     b_prep_btn: '🏄 Prepare Surfboard',
     b_prep_done: '✓ Board Ready',
     b_enter_water: '🌊 Enter the Water',
-    b_surf_btn: 'Surf',
+    b_surf_btn: 'Services',
     b_forward: 'Next →',
     b_back_bay: '← Bay',
     b_prev_bay: '← Back',
@@ -70,7 +74,11 @@ const B_I18N = {
     b_card_min: 'Minimize',
     b_card_open: 'Open',
     b_gh_desktop: 'Click and hold, then drag to explore in 360°',
-    b_gh_touch: 'Drag with one finger to explore around you',
+    b_gh_touch: 'You can explore around you',
+    b_set_title: 'Settings',
+    b_set_audio: 'Ambient audio',
+    b_set_vol: 'Volume',
+    b_set_waves: 'Wave motion',
     b_hs_studio: '01 · Binoculars',
     b_hs_prep: '02 · Surfboard',
     b_hs_action: '03 · Enter Water',
@@ -99,7 +107,7 @@ const B_I18N = {
     b_prep_btn: '🏄 Preparar la Tabla',
     b_prep_done: '✓ Tabla Lista',
     b_enter_water: '🌊 Entrar al Agua',
-    b_surf_btn: 'Surfea',
+    b_surf_btn: 'Servicios',
     b_forward: 'Siguiente →',
     b_back_bay: '← Bahía',
     b_prev_bay: '← Atrás',
@@ -107,7 +115,11 @@ const B_I18N = {
     b_card_min: 'Minimizar',
     b_card_open: 'Abrir',
     b_gh_desktop: 'Mantén pulsado y arrastra para explorar en 360°',
-    b_gh_touch: 'Arrastra con un dedo para explorar a tu alrededor',
+    b_gh_touch: 'Puedes explorar a tu alrededor',
+    b_set_title: 'Ajustes',
+    b_set_audio: 'Audio ambiental',
+    b_set_vol: 'Volumen',
+    b_set_waves: 'Movimiento olas',
     b_hs_studio: '01 · Prismáticos',
     b_hs_prep: '02 · Tabla',
     b_hs_action: '03 · Entrar al Agua',
@@ -196,12 +208,6 @@ export function applyDesignBStrings(rootEl, stateFlags = {}) {
     }
   });
 
-  const binoBtn = document.getElementById('dpbBinoToggle');
-  if (binoBtn) {
-    binoBtn.textContent = stateFlags.binoculars ? dict.b_bino_off : dict.b_bino_on;
-    binoBtn.classList.toggle('is-active', !!stateFlags.binoculars);
-  }
-
   const lookHint = document.getElementById('dpbLookHint');
   if (lookHint) {
     lookHint.textContent = getLookHintText(dict, stateFlags.worldStage || 'diorama');
@@ -233,22 +239,8 @@ export function buildPovHomeShell(handlers) {
   root.innerHTML = `
     <canvas id="dpbWorldCanvas" class="dpb-world-canvas" aria-hidden="true"></canvas>
 
-    <!-- Overlay Transizione Rapida tra Baia Diorama (01-02) e Surf POV (03-09) -->
-    <div class="dpb-stage-transition" id="dpbStageTransition" aria-hidden="true">
-      <div class="dpb-stage-trans-box">
-        <span class="dpb-stage-trans-dot"></span>
-        <span class="dpb-stage-trans-label" id="dpbStageTransLabel">INGRESSO IN MARE APERTO · SURF POV</span>
-        <div class="dpb-stage-trans-bar"><span></span></div>
-      </div>
-    </div>
-
-    <!-- 3 Hotspot Interattivi nella Scena 3D della Baia (PC + Smartphone >= 44px) -->
+    <!-- Hotspot Interattivi nella Scena 3D della Baia (PC + Smartphone >= 44px) -->
     <div class="dpb-hotspots-layer" id="dpbHotspotsLayer">
-      <button type="button" class="dpb-hotspot" id="dpbHotspotStudio" data-hotspot="studio">
-        <span class="dpb-hs-ring"></span>
-        <span class="dpb-hs-dot"></span>
-        <span class="dpb-hs-label" data-b-i18n="b_hs_studio">01 · Binocolo</span>
-      </button>
       <button type="button" class="dpb-hotspot" id="dpbHotspotPrep" data-hotspot="prep">
         <span class="dpb-hs-ring"></span>
         <span class="dpb-hs-dot"></span>
@@ -259,22 +251,6 @@ export function buildPovHomeShell(handlers) {
         <span class="dpb-hs-dot"></span>
         <span class="dpb-hs-label" data-b-i18n="b_hs_action">03 · Entra in Acqua</span>
       </button>
-    </div>
-
-    <!-- Maschera Ottica Binocolo (Step 01 Zoom 2.3x) -->
-    <div class="dpb-bino-hud" id="dpbBinoHud" aria-hidden="true">
-      <div class="dpb-bino-mask"></div>
-      <div class="dpb-bino-reticle">
-        <div class="dpb-bino-top">
-          <span class="dpb-bino-compass" id="dpbBinoCompass">000° N</span>
-          <span class="dpb-bino-zoom">OPTICAL 2.3× · FOV 22°</span>
-        </div>
-        <div class="dpb-bino-crosshair"></div>
-        <div class="dpb-bino-bottom">
-          <span data-b-i18n="b_bino_scan">SCANSIONE CORRENTI MARINE · CLUSTER AD ALTA RESA ATTIVO</span>
-          <button type="button" class="dpb-bino-exit" id="dpbBinoExitBtn" data-b-i18n="b_bino_off">✕ Abbassa Binocolo</button>
-        </div>
-      </div>
     </div>
 
     <!-- Gesture Hint (onboarding): non intercetta mai input (pointer-events: none),
@@ -311,7 +287,7 @@ export function buildPovHomeShell(handlers) {
             <path d="M24 38c0-2 1.6-3.4 3.4-3.4h9.8c3.8 0 6.8 3 6.8 6.8V48c0 5-4 9-9 9h-3.6c-3 0-5.4-1.4-7-3.8L18 46.4c-.9-1.4-.5-3.2.9-4 1.2-.7 2.8-.4 3.6.7L24 44.6V38z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"></path>
           </g>
         </svg>
-        <span class="dpb-gh-text" data-b-i18n="b_gh_touch">Trascina con un dito per esplorare intorno a te</span>
+        <span class="dpb-gh-text" data-b-i18n="b_gh_touch">Puoi esplorare intorno a te</span>
       </div>
     </div>
 
@@ -353,34 +329,37 @@ export function buildPovHomeShell(handlers) {
     <!-- Layer Pannelli: tutte le card sono riducibili/riapribili a piacimento -->
     <main class="dpb-stage-layer" id="dpbStageLayer">
 
-      <!-- STEP 01 · STUDIO (Laterale sinistra su PC, riducibile) -->
+      <!-- STEP 01 · STUDIO -->
       <section class="dpb-panel dpb-panel-pov is-active" data-chapter-idx="0">
         <div class="dpb-pov-card">
           <div class="dpb-card-topbar">
+            <div class="dpb-topbar-left">
+              <span class="dpb-badge" data-i18n="method_1_title">STUDIO</span>
+            </div>
             ${renderCollapseBtn()}
           </div>
           <div class="dpb-card-body">
             <div class="dpb-card-body-inner">
-              <h1 class="dpb-pov-title" data-i18n="method_1_title">Studio</h1>
               <p class="dpb-pov-desc" data-i18n="method_1_text">Leggiamo le correnti prima di entrare in acqua. Analizziamo il mercato, identifichiamo i cluster di acquisto ad alta resa e definiamo un posizionamento inattaccabile.</p>
               <div class="dpb-pov-footer">
-                <button type="button" class="dpb-btn dpb-btn-primary" id="dpbBinoToggle" data-b-i18n="b_bino_on">🔭 Usa il Binocolo</button>
-                <button type="button" class="dpb-btn-step-next" data-jump-chapter="1" data-b-i18n="b_forward">Avanti →</button>
+                <button type="button" class="dpb-btn dpb-btn-primary" data-jump-chapter="1" data-b-i18n="b_forward">Avanti →</button>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- STEP 02 · PREPARAZIONE (Laterale sinistra su PC, riducibile) -->
+      <!-- STEP 02 · PREPARAZIONE -->
       <section class="dpb-panel dpb-panel-pov" data-chapter-idx="1">
         <div class="dpb-pov-card">
           <div class="dpb-card-topbar">
+            <div class="dpb-topbar-left">
+              <span class="dpb-badge" data-i18n="method_2_title">PREPARAZIONE</span>
+            </div>
             ${renderCollapseBtn()}
           </div>
           <div class="dpb-card-body">
             <div class="dpb-card-body-inner">
-              <h2 class="dpb-pov-title" data-i18n="method_2_title">Preparazione</h2>
               <p class="dpb-pov-desc" data-i18n="method_2_text">Costruiamo l'infrastruttura tecnologica. Integriamo CRM, marketing automation e sistemi di tracciamento affinché nessun dato e nessuna opportunità vengano dispersi.</p>
               <div class="dpb-pov-footer">
                 <button type="button" class="dpb-btn dpb-btn-primary" data-jump-chapter="2" data-b-i18n="b_enter_water">🌊 Entra in Acqua</button>
@@ -390,18 +369,20 @@ export function buildPovHomeShell(handlers) {
         </div>
       </section>
 
-      <!-- STEP 03 · AZIONE (Centrata e ampia come THE PEAK, riducibile) -->
+      <!-- STEP 03 · AZIONE -->
       <section class="dpb-panel dpb-panel-pov dpb-panel-action" data-chapter-idx="2">
         <div class="dpb-pov-card">
           <div class="dpb-card-topbar">
+            <div class="dpb-topbar-left">
+              <span class="dpb-badge" data-i18n="method_3_title">AZIONE</span>
+            </div>
             ${renderCollapseBtn()}
           </div>
           <div class="dpb-card-body">
             <div class="dpb-card-body-inner">
-              <h2 class="dpb-pov-title" data-i18n="method_3_title">Azione</h2>
               <p class="dpb-pov-desc" data-i18n="method_3_text">Cavalchiamo l'onda. Attiviamo strategie di acquisizione mirate e ottimizziamo i tassi di conversione in modo continuo, con un focus ossessivo sull'esecuzione.</p>
               <div class="dpb-pov-footer">
-                <button type="button" class="dpb-btn dpb-btn-primary" data-jump-chapter="3" data-b-i18n="b_surf_btn">Surfa</button>
+                <button type="button" class="dpb-btn dpb-btn-primary" data-jump-chapter="3" data-b-i18n="b_surf_btn">Servizi</button>
               </div>
             </div>
           </div>
@@ -424,7 +405,6 @@ export function buildPovHomeShell(handlers) {
               <p class="dpb-desc" data-i18n="s5_desc">La strategia digitale che unisce tutti i canali e le automazioni in un sistema di crescita coerente e misurabile. Definiamo le metriche da scalare e l'architettura dei canali.</p>
               <div class="dpb-actions">
                 <a href="pages/strategia-marketing.html" class="dpb-btn dpb-btn-primary" data-i18n="s_discover">Scopri il servizio <span>→</span></a>
-                <button type="button" class="dpb-btn dpb-btn-ghost" data-jump-chapter="2" data-b-i18n="b_prev_bay">← Indietro</button>
                 <button type="button" class="dpb-btn dpb-btn-ghost" data-jump-chapter="4" data-b-i18n="b_next_bay">Avanti →</button>
               </div>
             </div>
@@ -453,7 +433,6 @@ export function buildPovHomeShell(handlers) {
               </div>
               <div class="dpb-actions">
                 <a href="pages/lead-generation.html" class="dpb-btn dpb-btn-primary" data-i18n="s_discover">Scopri il servizio <span>→</span></a>
-                <button type="button" class="dpb-btn dpb-btn-ghost" data-jump-chapter="3" data-b-i18n="b_prev_bay">← Indietro</button>
                 <button type="button" class="dpb-btn dpb-btn-ghost" data-jump-chapter="5" data-b-i18n="b_next_bay">Avanti →</button>
               </div>
             </div>
@@ -482,7 +461,6 @@ export function buildPovHomeShell(handlers) {
               </div>
               <div class="dpb-actions">
                 <a href="pages/ecommerce-cro.html" class="dpb-btn dpb-btn-primary" data-i18n="s_discover">Scopri il servizio <span>→</span></a>
-                <button type="button" class="dpb-btn dpb-btn-ghost" data-jump-chapter="4" data-b-i18n="b_prev_bay">← Indietro</button>
                 <button type="button" class="dpb-btn dpb-btn-ghost" data-jump-chapter="6" data-b-i18n="b_next_bay">Avanti →</button>
               </div>
             </div>
@@ -511,7 +489,6 @@ export function buildPovHomeShell(handlers) {
               </div>
               <div class="dpb-actions">
                 <a href="pages/agentic-ai.html" class="dpb-btn dpb-btn-primary" data-i18n="s_discover">Scopri il servizio <span>→</span></a>
-                <button type="button" class="dpb-btn dpb-btn-ghost" data-jump-chapter="5" data-b-i18n="b_prev_bay">← Indietro</button>
                 <button type="button" class="dpb-btn dpb-btn-ghost" data-jump-chapter="7" data-b-i18n="b_next_bay">Avanti →</button>
               </div>
             </div>
@@ -544,7 +521,6 @@ export function buildPovHomeShell(handlers) {
                 </div>
               </div>
               <div class="dpb-actions">
-                <button type="button" class="dpb-btn dpb-btn-ghost" data-jump-chapter="6" data-b-i18n="b_prev_bay">← Indietro</button>
                 <button type="button" class="dpb-btn dpb-btn-primary" id="dpbAutomationPeakBtn" data-peak-target="07-peak" data-jump-chapter="8">THE PEAK →</button>
               </div>
             </div>
@@ -567,9 +543,6 @@ export function buildPovHomeShell(handlers) {
               <h2 class="dpb-title-md" data-i18n="contact_title">Dove vuoi migliorare il tuo <span class="cy">business?</span></h2>
               <p class="dpb-desc" data-i18n="contact_sub">Non usiamo script preimpostati. Inviaci la tua richiesta: analizzeremo i tuoi dati e fisseremo una chiacchierata esplorativa senza impegno.</p>
               <div id="dpbContactHost" class="dpb-contact-host"></div>
-              <div class="dpb-actions" style="margin-top: 12px;">
-                <button type="button" class="dpb-btn dpb-btn-ghost" data-jump-chapter="7" data-b-i18n="b_prev_bay">← Indietro</button>
-              </div>
             </div>
           </div>
         </div>
@@ -579,6 +552,119 @@ export function buildPovHomeShell(handlers) {
   `;
 
   document.body.appendChild(root);
+
+  // Monta l'icona ingranaggio (senza scritta) nella Navbar, subito a destra del selettore lingua
+  let qsEl = document.getElementById('dpbQuickSettings');
+  if (!qsEl) {
+    qsEl = document.createElement('div');
+    qsEl.id = 'dpbQuickSettings';
+    qsEl.className = 'dpb-quick-settings';
+    qsEl.innerHTML = `
+      <button type="button" class="dpb-qs-gear" id="dpbSettingsGearBtn" aria-expanded="false" aria-controls="dpbSettingsMenu" aria-label="Impostazioni audio e movimento onde" title="Impostazioni audio e onde">
+        <svg class="dpb-qs-gear-svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+      <div class="dpb-qs-menu" id="dpbSettingsMenu" role="group" aria-label="Controlli scena">
+        <button type="button" class="dpb-qs-item is-on" id="dpbAudioToggleBtn" aria-pressed="true">
+          <span class="dpb-qs-icon" aria-hidden="true">
+            <svg class="dpb-icon-on" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg class="dpb-icon-off" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </span>
+          <span class="dpb-qs-label" data-b-i18n="b_set_audio">Audio ambientale</span>
+          <span class="dpb-qs-state" data-qs-state>ON</span>
+        </button>
+        <div class="dpb-qs-vol-row">
+          <span class="dpb-qs-vol-label" data-b-i18n="b_set_vol">Volume</span>
+          <input type="range" id="dpbAudioVolumeSlider" class="dpb-qs-slider" min="0" max="100" value="35" aria-label="Volume audio ambientale">
+          <span class="dpb-qs-vol-pct" id="dpbAudioVolumeVal">35%</span>
+        </div>
+        <div class="dpb-qs-sep" aria-hidden="true"></div>
+        <button type="button" class="dpb-qs-item is-on" id="dpbWavesToggleBtn" aria-pressed="true">
+          <span class="dpb-qs-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path>
+              <path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path>
+              <path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path>
+            </svg>
+          </span>
+          <span class="dpb-qs-label" data-b-i18n="b_set_waves">Movimento onde</span>
+          <span class="dpb-qs-state" data-qs-state>ON</span>
+        </button>
+      </div>
+    `;
+    const navActions = document.querySelector('#mainNav .nav-actions');
+    const langSw = document.getElementById('langSwitcher');
+    if (navActions && langSw) {
+      langSw.insertAdjacentElement('afterend', qsEl);
+    } else if (navActions) {
+      navActions.appendChild(qsEl);
+    } else {
+      root.appendChild(qsEl);
+    }
+  }
+
+  const closeQsMenu = () => {
+    if (!qsEl) return;
+    qsEl.classList.remove('is-open');
+    const gBtn = document.getElementById('dpbSettingsGearBtn');
+    if (gBtn) gBtn.setAttribute('aria-expanded', 'false');
+  };
+
+  qsEl.addEventListener('click', (e) => {
+    const gearBtn = e.target.closest('#dpbSettingsGearBtn');
+    if (gearBtn) {
+      e.stopPropagation();
+      const open = qsEl.classList.toggle('is-open');
+      gearBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      return;
+    }
+    const audioBtn = e.target.closest('#dpbAudioToggleBtn');
+    if (audioBtn && handlers.onToggleAudio) {
+      e.stopPropagation();
+      handlers.onToggleAudio();
+      return;
+    }
+    const wavesBtn = e.target.closest('#dpbWavesToggleBtn');
+    if (wavesBtn && handlers.onToggleWaves) {
+      e.stopPropagation();
+      handlers.onToggleWaves();
+      return;
+    }
+  });
+
+  const volSlider = document.getElementById('dpbAudioVolumeSlider');
+  if (volSlider) {
+    volSlider.addEventListener('input', (e) => {
+      e.stopPropagation();
+      const pct = Math.max(0, Math.min(100, parseInt(volSlider.value, 10) || 0));
+      const valEl = document.getElementById('dpbAudioVolumeVal');
+      if (valEl) valEl.textContent = `${pct}%`;
+      if (handlers.onVolumeChange) {
+        handlers.onVolumeChange(pct / 100);
+      }
+    });
+  }
+
+  const onDocClickCloseQs = (e) => {
+    if (qsEl && qsEl.classList.contains('is-open') && !qsEl.contains(e.target)) {
+      closeQsMenu();
+    }
+  };
+  const onDocKeyCloseQs = (e) => {
+    if (e.key === 'Escape') closeQsMenu();
+  };
+  document.addEventListener('click', onDocClickCloseQs);
+  document.addEventListener('keydown', onDocKeyCloseQs);
 
   const form = document.getElementById('contactForm');
   const host = document.getElementById('dpbContactHost');
@@ -635,10 +721,6 @@ export function buildPovHomeShell(handlers) {
       handlers.onJumpChapter(parseInt(jump.getAttribute('data-jump-chapter'), 10));
       return;
     }
-    if (e.target.closest('#dpbBinoToggle') || e.target.closest('#dpbBinoExitBtn')) {
-      if (handlers.onToggleBinoculars) handlers.onToggleBinoculars();
-      return;
-    }
   });
 
   if (window.DPDesign && typeof window.DPDesign.decorateLinks === 'function') {
@@ -647,40 +729,25 @@ export function buildPovHomeShell(handlers) {
   if (window.DPI18n && typeof window.DPI18n.refresh === 'function') {
     window.DPI18n.refresh();
   }
-  applyDesignBStrings(root, { worldStage: 'diorama' });
+  applyDesignBStrings(document, { worldStage: 'diorama' });
 
   const panels = Array.from(root.querySelectorAll('.dpb-panel'));
   const wpNav = document.getElementById('dpbWaypoints');
   const wpBtns = Array.from(root.querySelectorAll('.dpb-wp-btn'));
   const progressFill = document.getElementById('dpbProgressFill');
-  const binoHud = document.getElementById('dpbBinoHud');
-  const binoCompass = document.getElementById('dpbBinoCompass');
   const lookHint = document.getElementById('dpbLookHint');
-  const stageTransEl = document.getElementById('dpbStageTransition');
-  const stageTransLabel = document.getElementById('dpbStageTransLabel');
-  const stageLayerEl = document.getElementById('dpbStageLayer');
-  let lastBinoHidden = false;
 
   const hotspots = {
     layer: document.getElementById('dpbHotspotsLayer'),
-    studio: document.getElementById('dpbHotspotStudio'),
     prep: document.getElementById('dpbHotspotPrep'),
     action: document.getElementById('dpbHotspotAction')
   };
 
   let lastStageShown = 'diorama';
 
-  function setStageTransition(active, targetStage = 'surf') {
-    if (!stageTransEl) return;
-    if (active && stageTransLabel) {
-      const dict = B_I18N[getLang()] || B_I18N.it;
-      stageTransLabel.textContent =
-        targetStage === 'surf' ? dict.b_trans_surf : dict.b_trans_bay;
-    }
-    stageTransEl.classList.toggle('is-active', !!active);
-  }
+  function setStageTransition() {}
 
-  function updateUI(sampleState, camInfo, flags) {
+  function updateUI(sampleState, _camInfo, flags) {
     const { progress, activeChapterIdx } = sampleState;
     const worldStage = flags.worldStage || 'diorama';
 
@@ -699,28 +766,6 @@ export function buildPovHomeShell(handlers) {
       if (lookHint) {
         lookHint.textContent = getLookHintText(dict, worldStage);
         lookHint.classList.remove('is-hidden');
-      }
-    }
-
-    if (binoHud) {
-      const binoOpacity = Math.max(0, Math.min(1, (camInfo.zoomBlend - 0.55) / 0.4));
-      binoHud.style.opacity = binoOpacity.toFixed(3);
-      binoHud.style.pointerEvents = binoOpacity > 0.6 ? 'auto' : 'none';
-      if (binoCompass && binoOpacity > 0.05) {
-        const deg = Math.round(camInfo.headingDeg);
-        const card = CARDINALS[Math.round(deg / 45) % 8];
-        binoCompass.textContent = `${String(deg).padStart(3, '0')}° ${card}`;
-      }
-    }
-
-    // Con il binocolo attivo le card escono di scena (si vede solo il mare); tornano all'uscita.
-    const binoOn = !!flags.binoculars || camInfo.zoomBlend > 0.12;
-    if (binoOn !== lastBinoHidden) {
-      lastBinoHidden = binoOn;
-      root.classList.toggle('is-bino-active', binoOn);
-      if (stageLayerEl) {
-        if (binoOn) stageLayerEl.setAttribute('inert', '');
-        else stageLayerEl.removeAttribute('inert');
       }
     }
 
@@ -744,8 +789,6 @@ export function buildPovHomeShell(handlers) {
       const isInteractive = i === activeChapterIdx && opacity > 0.35;
       panel.classList.toggle('is-active', isInteractive);
       panel.style.opacity = opacity.toFixed(3);
-      // I pannelli non attivi escono dall'hit-testing e dal focus da tastiera: nessun loro
-      // pulsante (es. Binocolo dello Step 01) può mai ricevere click o Invio.
       panel.style.visibility = opacity > 0.02 ? 'visible' : 'hidden';
       if (isInteractive) panel.removeAttribute('inert');
       else panel.setAttribute('inert', '');
@@ -755,20 +798,43 @@ export function buildPovHomeShell(handlers) {
       const shiftY = (i - scaled) * 16;
       panel.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0)`;
     }
-
-    const binoBtn = document.getElementById('dpbBinoToggle');
-    const dict = B_I18N[getLang()] || B_I18N.it;
-    if (binoBtn) {
-      const nextLabel = flags.binoculars ? dict.b_bino_off : dict.b_bino_on;
-      if (binoBtn.textContent !== nextLabel) binoBtn.textContent = nextLabel;
-      binoBtn.classList.toggle('is-active', !!flags.binoculars);
-    }
   }
 
   function restoreForm() {
+    document.removeEventListener('click', onDocClickCloseQs);
+    document.removeEventListener('keydown', onDocKeyCloseQs);
+    if (qsEl && qsEl.parentNode) {
+      qsEl.parentNode.removeChild(qsEl);
+    }
     if (form && origParent) {
       if (origNext) origParent.insertBefore(form, origNext);
       else origParent.appendChild(form);
+    }
+  }
+
+  function syncQuickSettings({ audioEnabled = true, audioVolume = 0.35, wavesEnabled = true } = {}) {
+    const audioBtn = document.getElementById('dpbAudioToggleBtn');
+    if (audioBtn) {
+      audioBtn.classList.toggle('is-on', !!audioEnabled);
+      audioBtn.setAttribute('aria-pressed', audioEnabled ? 'true' : 'false');
+      const st = audioBtn.querySelector('[data-qs-state]');
+      if (st) st.textContent = audioEnabled ? 'ON' : 'OFF';
+    }
+    const sliderEl = document.getElementById('dpbAudioVolumeSlider');
+    const valEl = document.getElementById('dpbAudioVolumeVal');
+    const pct = Math.round(Math.max(0, Math.min(1, audioVolume)) * 100);
+    if (sliderEl && document.activeElement !== sliderEl) {
+      sliderEl.value = String(pct);
+    }
+    if (valEl) {
+      valEl.textContent = `${pct}%`;
+    }
+    const wavesBtn = document.getElementById('dpbWavesToggleBtn');
+    if (wavesBtn) {
+      wavesBtn.classList.toggle('is-on', !!wavesEnabled);
+      wavesBtn.setAttribute('aria-pressed', wavesEnabled ? 'true' : 'false');
+      const st = wavesBtn.querySelector('[data-qs-state]');
+      if (st) st.textContent = wavesEnabled ? 'ON' : 'OFF';
     }
   }
 
@@ -777,6 +843,7 @@ export function buildPovHomeShell(handlers) {
     canvas: document.getElementById('dpbWorldCanvas'),
     hotspots,
     setStageTransition,
+    syncQuickSettings,
     updateUI,
     restoreForm
   };

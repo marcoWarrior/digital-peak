@@ -160,10 +160,6 @@ export function createEcommerceLandmark(mats, position, profile, modelLoader) {
   coast.position.set(-4.8, 0, 0);
   group.add(coast);
 
-  const tree = createOrganicTree(mats, 'pine', 1.15, 31);
-  tree.position.set(-8.8, 2.6, -7.0);
-  group.add(tree);
-
   // Banchina a blocchi di pietra/cemento (come nella reference!)
   const quay = new THREE.Mesh(new THREE.BoxGeometry(11.6, 2.1, 18.6), mats.limestone);
   quay.position.set(2.2, 0.95, 0);

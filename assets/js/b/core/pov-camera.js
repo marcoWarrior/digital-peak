@@ -99,15 +99,15 @@ export class FirstPersonCameraController {
     );
   }
 
-  setBinoculars(active) {
-    this.binocularsActive = !!active;
-    this.camera.userData.zoomActive = this.binocularsActive;
+  setBinoculars() {
+    this.binocularsActive = false;
+    this.zoomBlend = 0;
+    this.camera.userData.zoomActive = false;
   }
 
-  update(dt, time, sampleState, carveInput, worldStage = 'diorama') {
-    if (this.binocularsActive && sampleState.activeChapterIdx !== 0) {
-      this.setBinoculars(false);
-    }
+  update(dt, time, sampleState, carveInput, worldStage = 'diorama', wavesPaused = false) {
+    this.binocularsActive = false;
+    this.zoomBlend = 0;
 
     if (worldStage !== 'diorama') {
       const limit = Math.PI * 0.5;
@@ -120,19 +120,6 @@ export class FirstPersonCameraController {
         while (this.dragYawRad < -Math.PI) this.dragYawRad += Math.PI * 2;
         this.dragYawRad = Math.max(-limit, Math.min(limit, this.dragYawRad));
       }
-    }
-
-    // 1. Zoom ottico Binocolo (FOV 50° <-> 22°)
-    const targetZoom = this.binocularsActive ? 1.0 : 0.0;
-    const zoomSpeed = this.profile.reducedMotion ? 1 : Math.min(1, dt * 6.0);
-    const prevZoom = this.zoomBlend;
-    this.zoomBlend += (targetZoom - this.zoomBlend) * zoomSpeed;
-
-    const baseFov = this.camera.userData.baseFov || 50;
-    const nextFov = baseFov + (22 - baseFov) * this.zoomBlend;
-    if (Math.abs(nextFov - this.camera.fov) > 0.02 || Math.abs(prevZoom - this.zoomBlend) > 0.001) {
-      this.camera.fov = nextFov;
-      this.camera.updateProjectionMatrix();
     }
 
     // 2. Direzione base dello sguardo (punta già alla struttura 3D di riferimento!)
@@ -177,12 +164,12 @@ export class FirstPersonCameraController {
 
     const targetPitch = Math.max(-1.02, Math.min(0.65, basePitch + pitchOffset));
 
-    // 4. Head-bobbing naturale + rollio in surfata
+    // 4. Head-bobbing naturale + rollio in surfata (disattivato se wavesPaused è attivo contro il mal di mare)
     let bobX = 0;
     let bobY = 0;
     let targetRoll = 0;
 
-    if (!this.profile.reducedMotion) {
+    if (!this.profile.reducedMotion && !wavesPaused) {
       if (worldStage === 'diorama') {
         const breathAmp = (1 - this.zoomBlend * 0.65) * 0.018;
         bobY = Math.sin(time * 1.45) * breathAmp;

@@ -15,6 +15,11 @@ const FALLBACK_TRANSLATIONS = {
   "nav_services": "Servizi",
   "nav_contact": "Contatti",
   "nav_cta": "Inizia ora",
+  "nav_consult": "Richiedi una consulenza",
+  "nav_consult_short": "Contattaci",
+  "p_sv_meta_title": "Servizi B2B — Digital Peak",
+  "p_sv_eyebrow": "003 — Architettura di Crescita B2B",
+  "p_sv_title": "I NOSTRI<br><span>SERVIZI</span>",
   "hero_eyebrow": "001 — L'onda perfetta",
   "hero_title": "Cavalca l'onda del<br><span class=\"accent\">cambiamento</span>",
   "hero_sub": "Strategia, tecnologia e azione per aziende che vogliono dominare il mercato e scalare senza rallentare.",
@@ -204,6 +209,11 @@ const FALLBACK_TRANSLATIONS = {
   "nav_services": "Services",
   "nav_contact": "Contact",
   "nav_cta": "Get Started",
+  "nav_consult": "Request a consultation",
+  "nav_consult_short": "Contact us",
+  "p_sv_meta_title": "B2B Services — Digital Peak",
+  "p_sv_eyebrow": "003 — B2B Growth Architecture",
+  "p_sv_title": "OUR<br><span>SERVICES</span>",
   "hero_eyebrow": "001 — The Perfect Wave",
   "hero_title": "Ride the wave of<br><span class=\"accent\">change</span>",
   "hero_sub": "Strategy, technology and execution for businesses determined to lead their market and scale with momentum.",
@@ -393,6 +403,11 @@ const FALLBACK_TRANSLATIONS = {
   "nav_services": "Servicios",
   "nav_contact": "Contacto",
   "nav_cta": "Comenzar",
+  "nav_consult": "Solicita una consultoría",
+  "nav_consult_short": "Contáctanos",
+  "p_sv_meta_title": "Servicios B2B — Digital Peak",
+  "p_sv_eyebrow": "003 — Arquitectura de Crecimiento B2B",
+  "p_sv_title": "NUESTROS<br><span>SERVICIOS</span>",
   "hero_eyebrow": "001 — La Ola Perfecta",
   "hero_title": "Cabalga la ola del<br><span class=\"accent\">cambio</span>",
   "hero_sub": "Estrategia, tecnología y acción para empresas que quieren dominar el mercado y escalar sin detenerse.",
@@ -604,7 +619,11 @@ async function loadLocale(lang) {
 function applyTranslations(t) {
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
-    if (key && (key in t)) {
+    if (key === 'nav_consult' && el.classList.contains('nav-cta')) {
+      const fullTxt = t.nav_consult || 'Richiedi una consulenza';
+      const shortTxt = t.nav_consult_short || 'Contattaci';
+      el.innerHTML = `<span class="nav-cta-full">${fullTxt}</span><span class="nav-cta-short">${shortTxt}</span>`;
+    } else if (key && (key in t)) {
       el.innerHTML = t[key];
     }
   });
@@ -618,9 +637,14 @@ function applyTranslations(t) {
     if (t['form_placeholder_message']) inputs[3].placeholder = t['form_placeholder_message'];
   }
 
-  // Pulsanti lingua attivi
+  // Pulsanti lingua attivi e trigger dropdown mobile ("IT ▾")
   document.querySelectorAll('.lang-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.lang === currentLang);
+    const isAct = btn.dataset.lang === currentLang;
+    btn.classList.toggle('active', isAct);
+    btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+  });
+  document.querySelectorAll('.lang-trigger-code').forEach(el => {
+    el.textContent = currentLang.toUpperCase();
   });
 
   document.documentElement.lang = currentLang;
@@ -640,8 +664,56 @@ async function switchLang(lang) {
 }
 
 function bindLangButtons() {
-  document.querySelectorAll('.lang-btn').forEach(btn => {
-    btn.addEventListener('click', () => switchLang(btn.dataset.lang));
+  document.querySelectorAll('.lang-switcher').forEach(switcher => {
+    if (switcher.dataset.dropdownReady === '1') return;
+    switcher.dataset.dropdownReady = '1';
+
+    const btns = Array.from(switcher.querySelectorAll('.lang-btn'));
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'lang-trigger';
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.setAttribute('aria-label', 'Seleziona lingua');
+    trigger.innerHTML = `<span class="lang-trigger-code">${currentLang.toUpperCase()}</span><span class="lang-trigger-caret" aria-hidden="true">▾</span>`;
+
+    const menu = document.createElement('div');
+    menu.className = 'lang-dropdown-menu';
+    menu.setAttribute('role', 'listbox');
+    btns.forEach(btn => {
+      btn.setAttribute('role', 'option');
+      menu.appendChild(btn);
+    });
+
+    switcher.appendChild(trigger);
+    switcher.appendChild(menu);
+
+    const closeDropdown = () => {
+      switcher.classList.remove('is-open');
+      trigger.setAttribute('aria-expanded', 'false');
+    };
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !switcher.classList.contains('is-open');
+      switcher.classList.toggle('is-open', willOpen);
+      trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+
+    btns.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeDropdown();
+        switchLang(btn.dataset.lang);
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!switcher.contains(e.target)) closeDropdown();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDropdown();
+    });
   });
 }
 

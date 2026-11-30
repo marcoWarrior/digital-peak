@@ -64,10 +64,8 @@ export function createLaunchLandmark(mats, position, profile, modelLoader, onTer
   let readyPromise = Promise.resolve(null);
 
   if (modelLoader) {
-    readyPromise = Promise.all([
-      modelLoader.loadDioramaBay(mats),
-      modelLoader.loadTikiBarGirl()
-    ]).then(([res, girlData]) => {
+    // 1) Carica subito la Baia Diorama (sblocca il preloader appena il terreno è pronto!)
+    readyPromise = modelLoader.loadDioramaBay(mats).then((res) => {
       if (!res) return null;
       group.add(res.wrapper);
       group.updateMatrixWorld(true);
@@ -88,22 +86,20 @@ export function createLaunchLandmark(mats, position, profile, modelLoader, onTer
         onTerrainReady({ sampleGroundY });
       }
 
-      // Monta il personaggio al Tiki Bar (se presente) con sgabello proporzionato
-      if (girlData && girlData.holder) {
+      // 2) Il personaggio al Tiki Bar carica in parallelo in background senza bloccare l'avvio
+      modelLoader.loadTikiBarGirl().then((girlData) => {
+        if (!girlData || !girlData.holder) return;
         const barX = -6.95;
         const barZ = -3.15;
         const barGroundY = sampleGroundY(barX, barZ, 0.56);
 
         tikiCharAnchor.position.set(barX, barGroundY, barZ);
-        // Nel GLB il personaggio guarda verso +X: da (-6.95, -3.15) guarda dritto verso l'utente!
         tikiCharAnchor.rotation.y = -0.15;
 
         if (girlData.isSeated) {
-          // L'altezza seduta sotto le cosce è ~30% dell'altezza seduta totale (1.35 * 0.30 = 0.405m)
           const stoolSeatH = 0.54;
           const stool = createTikiBarStool(mats, stoolSeatH);
           tikiCharAnchor.add(stool);
-          // Solleva leggermente il personaggio così i glutei poggiano sullo sgabello e i piedi sul poggiapiedi!
           girlData.holder.position.y = stoolSeatH - girlData.height * 0.305;
         }
 
@@ -113,7 +109,7 @@ export function createLaunchLandmark(mats, position, profile, modelLoader, onTer
         if (!girlData.hasAnim) {
           idleGirlRef = girlData.holder;
         }
-      }
+      });
 
       return res;
     });

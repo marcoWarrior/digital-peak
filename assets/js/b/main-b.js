@@ -37,6 +37,7 @@ import { createAgenticAiLandmark } from './landmarks/05-agentic-ai.js';
 import { createAutomationLandmark } from './landmarks/06-automation.js';
 import { createPeakLandmark } from './landmarks/07-peak.js';
 import { buildPovHomeShell, applyDesignBStrings } from './ui/panels.js';
+import { getCoastalSoundscape } from './core/soundscape.js';
 
 const LANDMARK_BUILDERS = [
   createLaunchLandmark,
@@ -64,9 +65,11 @@ function bootDesignB() {
   if (activeInstance) return;
 
   const isHomePage = !!document.getElementById('home');
+  const soundscape = getCoastalSoundscape();
 
-  // 3D attivo SOLO sulla Home Page: sulle pagine interne chiude subito eventuale preloader ed esce
+  // 3D e Audio attivi SOLO sulla Home Page: sulle pagine interne sospende eventuale audio ed esce
   if (!isHomePage) {
+    soundscape.suspend();
     const pre = document.getElementById('dpPreloader');
     if (pre && pre.parentNode) pre.parentNode.removeChild(pre);
     return;
@@ -87,25 +90,46 @@ function bootDesignB() {
   let povCam = null;
   let povRig = null;
   let worldStage = 'diorama'; // 'diorama' (01-02) | 'surf' (03-09)
-  let stageSwapTimers = [];
 
-  function clearSwapTimers() {
-    while (stageSwapTimers.length > 0) {
-      window.clearTimeout(stageSwapTimers.pop());
+  // Di default all'avvio sia l'Audio ambientale sia il Movimento onde partono sempre ATTIVI (ON)
+  let wavesEnabled = true;
+  soundscape.setEnabled(true);
+
+  function tryStartAmbientAudio() {
+    soundscape.resumeOnGesture();
+  }
+
+  function syncSettingsUI() {
+    if (shell && shell.syncQuickSettings) {
+      shell.syncQuickSettings({
+        audioEnabled: soundscape.enabled,
+        audioVolume: soundscape.volume,
+        wavesEnabled
+      });
     }
+  }
+
+  function setAudioEnabled(next) {
+    soundscape.setEnabled(next);
+    syncSettingsUI();
+  }
+
+  function setAudioVolume(vol01) {
+    soundscape.setVolume(vol01);
+    syncSettingsUI();
+  }
+
+  function setWavesEnabled(next) {
+    wavesEnabled = !!next;
+    try {
+      localStorage.setItem('dp_b_waves', wavesEnabled ? '1' : '0');
+    } catch (_) {}
+    syncSettingsUI();
   }
 
   const shell = buildPovHomeShell({
     onJumpChapter(chapterIdx) {
       navigateToChapter(chapterIdx);
-    },
-    onToggleBinoculars() {
-      if (!povCam) return;
-      if (worldStage !== 'diorama' || (rig && rig.activeChapterIdx !== 0)) {
-        navigateToChapter(0, () => povCam.setBinoculars(true));
-      } else {
-        povCam.setBinoculars(!povCam.binocularsActive);
-      }
     },
     onTriggerPrep() {
       if (worldStage !== 'diorama' || (rig && rig.activeChapterIdx !== 1)) {
@@ -115,19 +139,24 @@ function bootDesignB() {
       }
     },
     onHotspot(key) {
-      if (key === 'studio') {
-        if (worldStage !== 'diorama' || (rig && rig.activeChapterIdx !== 0)) {
-          navigateToChapter(0, () => povCam && povCam.setBinoculars(true));
-        } else if (povCam) {
-          povCam.setBinoculars(!povCam.binocularsActive);
-        }
-      } else if (key === 'prep') {
+      if (key === 'prep') {
         navigateToChapter(1, () => povRig && povRig.triggerPrepAction());
       } else if (key === 'action') {
         navigateToChapter(2);
       }
+    },
+    onToggleAudio() {
+      setAudioEnabled(!soundscape.enabled);
+    },
+    onVolumeChange(vol01) {
+      setAudioVolume(vol01);
+    },
+    onToggleWaves() {
+      setWavesEnabled(!wavesEnabled);
     }
   });
+  syncSettingsUI();
+  tryStartAmbientAudio();
   preloader.set(30);
 
   const { renderer, scene, camera, resize } = createRealisticRenderer(shell.canvas, profile);
@@ -214,7 +243,6 @@ function bootDesignB() {
     surfStageGroup.visible = nextStage === 'surf';
     ocean.setStageIslands(nextStage);
     if (povCam) {
-      povCam.setBinoculars(false);
       povCam.resetLookOffset();
     }
     if (nextStage === 'surf') {
@@ -228,47 +256,26 @@ function bootDesignB() {
     const ch = POV_CHAPTERS[clamped];
     const targetStage = ch.stage || (clamped <= 1 ? 'diorama' : 'surf');
 
-    if (targetStage === worldStage) {
-      // Stesso ambiente: riporta dolcemente il focus della camera sul soggetto 3D
-      // della sezione scelta (es. Faro su Strategy, Robot su AI), lasciando poi
-      // libertà totale di ruotare orizzontalmente!
-      ensureLandmarkBuilt(ch.landmarkIdx);
-      if (targetStage === 'surf') ensureLandmarkBuilt(ch.landmarkIdx + 1);
-      if (povCam) povCam.focusOnTarget();
-      rig.goToChapter(clamped, { immediate: false });
-      const wpActive = shell.root.querySelector(`.dpb-wp-btn[data-chapter-idx="${clamped}"]`);
-      if (wpActive && typeof wpActive.scrollIntoView === 'function') {
-        wpActive.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
-      }
-      if (typeof afterSwapCb === 'function') afterSwapCb();
-      return;
-    }
+    ensureLandmarkBuilt(ch.landmarkIdx);
+    if (targetStage === 'surf') ensureLandmarkBuilt(ch.landmarkIdx + 1);
 
-    // Cambio ambiente ('diorama' <-> 'surf'): mostra rapido caricamento/transizione
-    clearSwapTimers();
-    shell.setStageTransition(true, targetStage);
-
-    const t1 = window.setTimeout(() => {
-      ensureLandmarkBuilt(ch.landmarkIdx);
-      if (targetStage === 'surf') ensureLandmarkBuilt(ch.landmarkIdx + 1);
+    if (targetStage !== worldStage) {
       applyWorldStage(targetStage);
       rig.goToChapter(clamped, { immediate: true });
+    } else {
+      if (povCam) povCam.focusOnTarget();
+      rig.goToChapter(clamped, { immediate: false });
+    }
 
-      const wpActive = shell.root.querySelector(`.dpb-wp-btn[data-chapter-idx="${clamped}"]`);
-      if (wpActive && typeof wpActive.scrollIntoView === 'function') {
-        wpActive.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
-      }
-      if (typeof afterSwapCb === 'function') afterSwapCb();
-
-      const t2 = window.setTimeout(() => {
-        shell.setStageTransition(false, targetStage);
-      }, 280);
-      stageSwapTimers.push(t2);
-    }, 220);
-    stageSwapTimers.push(t1);
+    const wpActive = shell.root.querySelector(`.dpb-wp-btn[data-chapter-idx="${clamped}"]`);
+    if (wpActive && typeof wpActive.scrollIntoView === 'function') {
+      wpActive.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+    }
+    if (typeof afterSwapCb === 'function') afterSwapCb();
   }
 
-  // Costruisce all'avvio SOLO la Baia Diorama (01-launch) così la GPU è leggerissima!
+  // Costruisce all'avvio SOLO la Baia Diorama (01-launch); il Faro (02-strategy)
+  // viene precaricato subito dopo l'apertura del sipario così non rallenta l'avvio!
   const dioramaLm = ensureLandmarkBuilt(0);
   preloader.set(82);
 
@@ -302,12 +309,13 @@ function bootDesignB() {
   }
 
   const onPointerDown = (e) => {
+    tryStartAmbientAudio();
     dismissGestureHint();
     if (e.pointerType === 'touch' || e.button !== 0) return;
     if (
       e.target &&
       e.target.closest &&
-      e.target.closest('button, a, input, textarea, select, .dpb-hotspot, .dpb-card, .dpb-pov-card, .dpb-waypoints')
+      e.target.closest('button, a, input, textarea, select, .dpb-hotspot, .dpb-card, .dpb-pov-card, .dpb-waypoints, .dpb-quick-settings')
     ) {
       return;
     }
@@ -352,29 +360,24 @@ function bootDesignB() {
 
   let lastTouchX = null;
   let lastTouchY = null;
-  let touchStartX = 0;
-  let touchStartY = 0;
-  let touchFromCard = false;
 
   const onTouchStart = (e) => {
+    tryStartAmbientAudio();
     dismissGestureHint();
     if (e.touches.length === 1) {
-      // Ignora il drag sulla barra waypoint inferiore
-      if (e.target && e.target.closest && e.target.closest('#dpbWaypoints')) {
+      // CRITICO (Mobile UX): se il tocco parte sopra una card/pannello, la navbar, l'ingranaggio
+      // impostazioni o la barra waypoint inferiore, NON ruotare assolutamente il mondo 3D!
+      if (
+        e.target &&
+        e.target.closest &&
+        e.target.closest('.dpb-card, .dpb-pov-card, #dpbWaypoints, #mainNav, #navLinks, #dpbQuickSettings')
+      ) {
         lastTouchX = null;
         lastTouchY = null;
         return;
       }
-      touchStartX = e.touches[0].clientX;
-      touchStartY = e.touches[0].clientY;
-      lastTouchX = touchStartX;
-      lastTouchY = touchStartY;
-      // Se il dito parte da una card, il verticale resta per scorrere il contenuto
-      touchFromCard = !!(
-        e.target &&
-        e.target.closest &&
-        e.target.closest('.dpb-card, .dpb-pov-card')
-      );
+      lastTouchX = e.touches[0].clientX;
+      lastTouchY = e.touches[0].clientY;
     }
   };
 
@@ -387,16 +390,14 @@ function bootDesignB() {
     lastTouchX = cx;
     lastTouchY = cy;
 
-    // Panning omnidirezionale sulla scena; da una card solo lo swipe orizzontale ruota.
-    // In nessun caso il touch avanza o arretra le tappe.
-    povCam.nudgeTouchLook(dx, touchFromCard ? 0 : dy, worldStage);
+    // Panning omnidirezionale solo quando si trascina direttamente sulla scena 3D libera
+    povCam.nudgeTouchLook(dx, dy, worldStage);
     pointer.x = Math.max(0, Math.min(1, cx / Math.max(1, window.innerWidth)));
   };
 
   const onTouchEnd = () => {
     lastTouchX = null;
     lastTouchY = null;
-    touchFromCard = false;
   };
 
   window.addEventListener('touchstart', onTouchStart, { passive: true });
@@ -404,21 +405,15 @@ function bootDesignB() {
   window.addEventListener('touchend', onTouchEnd, { passive: true });
   window.addEventListener('touchcancel', onTouchEnd, { passive: true });
 
-  // Tasto ESC chiude il binocolo
-  const onKeyDown = (e) => {
-    if (e.key === 'Escape' && povCam && povCam.binocularsActive) {
-      povCam.setBinoculars(false);
-    }
-  };
-  window.addEventListener('keydown', onKeyDown);
-
-  // Link navbar superiore sulla Home (#home -> 01 Studio, #about -> 04 Strategy, #services -> 04 Strategy, #contact -> 09 The Peak)
+  // Link navbar superiore sulla Home (#home -> 01 Studio, #about -> 04 Strategy, #contact -> 09 The Peak;
+  // "Servizi" naviga alla pagina dedicata pages/servizi.html)
   const onNavClick = (e) => {
+    tryStartAmbientAudio();
     if (!rig) return;
     const anchor = e.target.closest('a[data-target], a.nav-logo[href="#home"]');
     if (!anchor) return;
     const target = anchor.getAttribute('data-target') || anchor.getAttribute('href');
-    const navMap = { '#home': 0, '#about': 3, '#services': 3, '#contact': 8 };
+    const navMap = { '#home': 0, '#about': 3, '#contact': 8 };
     if (navMap[target] !== undefined) {
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -441,7 +436,6 @@ function bootDesignB() {
 
   const onLangChange = () =>
     applyDesignBStrings(shell.root, {
-      binoculars: povCam && povCam.binocularsActive,
       worldStage
     });
   window.addEventListener('dp:lang', onLangChange);
@@ -461,35 +455,33 @@ function bootDesignB() {
 
   let assetsReady = false;
   Promise.race([
-    Promise.all([
-      dioramaLm && dioramaLm.readyPromise ? dioramaLm.readyPromise : Promise.resolve(),
-      povRig && povRig.readyPromise ? povRig.readyPromise : Promise.resolve()
-    ]),
+    dioramaLm && dioramaLm.readyPromise ? dioramaLm.readyPromise : Promise.resolve(),
     new Promise((res) => window.setTimeout(res, 3800))
   ]).then(() => {
     assetsReady = true;
     preloader.set(96);
     if (firstFrameDone) preloader.complete();
+    // Precarica in background il Faro (02-strategy) appena la Baia è pronta
+    const scheduleBg = window.requestIdleCallback || ((cb) => window.setTimeout(cb, 120));
+    scheduleBg(() => ensureLandmarkBuilt(1));
   });
 
-  // Coordinate 3D dei 3 Hotspot nella Baia calibrate per cadere nella zona libera
+  // Coordinate 3D degli Hotspot nella Baia calibrate per cadere nella zona libera
   // del frustum sia su PC (16:9 con card a sinistra) sia su Smartphone (9:16)!
   const hotspotDefs = [
-    { key: 'studio', pos: new THREE.Vector3(0.35, 3.35, -18.5) },
     { key: 'prep', pos: new THREE.Vector3(-0.85, 2.55, -9.8) },
     { key: 'action', pos: new THREE.Vector3(1.55, 2.25, -12.4) }
   ];
   const projVec = new THREE.Vector3();
 
-  // Hotspot 3D (Binocolo / Tavola / Entra in Acqua) disattivati temporaneamente per dare
+  // Hotspot 3D (Tavola / Entra in Acqua) disattivati temporaneamente per dare
   // più risalto alle card Studio e Preparazione. Porta a true per riattivarli.
   const HOTSPOTS_ENABLED = false;
 
   function updateHotspots3D() {
     const hs = shell.hotspots;
     if (!hs || !hs.layer) return;
-    const showLayer =
-      HOTSPOTS_ENABLED && worldStage === 'diorama' && !(povCam && povCam.binocularsActive);
+    const showLayer = HOTSPOTS_ENABLED && worldStage === 'diorama';
     hs.layer.style.display = showLayer ? 'block' : 'none';
     if (!showLayer) return;
 
@@ -524,6 +516,7 @@ function bootDesignB() {
   let paused = document.hidden;
   let lastNow = performance.now();
   let elapsed = 0;
+  let waveElapsed = 0;
   let firstFrameDone = false;
 
   function renderFrame(now) {
@@ -534,24 +527,29 @@ function bootDesignB() {
     const dtMs = now - lastNow;
     lastNow = now;
     const dt = Math.min(0.05, Math.max(0.001, dtMs / 1000));
-    if (!profile.reducedMotion) elapsed += dt;
+    if (!profile.reducedMotion) {
+      elapsed += dt;
+      if (wavesEnabled) waveElapsed += dt;
+    }
+    const wavesPaused = !wavesEnabled;
 
     scaler.sample(dtMs);
 
-    const carveInput = worldStage === 'surf' ? (pointer.x - 0.5) * 2.0 : 0;
+    const carveInput = worldStage === 'surf' && !wavesPaused ? (pointer.x - 0.5) * 2.0 : 0;
     const carveLateralMeters = carveInput * (profile.isMobile ? 1.2 : 2.2);
 
-    const sampleState = rig.sample(dt, sampleOceanHeight, elapsed, carveLateralMeters, worldStage);
+    const waveHeightSampler = wavesPaused ? () => 0 : sampleOceanHeight;
+    const sampleState = rig.sample(dt, waveHeightSampler, waveElapsed, carveLateralMeters, worldStage);
     if (worldStage === 'surf') {
       const lIdx = sampleState.chapter.landmarkIdx;
       ensureLandmarkBuilt(lIdx);
       ensureLandmarkBuilt(lIdx + 1);
     }
 
-    const camInfo = povCam.update(dt, elapsed, sampleState, carveInput, worldStage);
+    const camInfo = povCam.update(dt, elapsed, sampleState, carveInput, worldStage, wavesPaused);
     // Qualche grado di rotazione manuale (~3.5°) spegne definitivamente il Gesture Hint
     if (!gestureHintDismissed && povCam.manualLookMagnitude > 0.06) dismissGestureHint();
-    povRig.update(dt, elapsed, sampleState, camInfo.zoomBlend, carveInput, worldStage);
+    povRig.update(dt, elapsed, sampleState, camInfo.zoomBlend, carveInput, worldStage, wavesPaused);
 
     // Transizione graduale al tramonto dorato-corallo avvicinandosi a 09 · The Peak
     const sunsetBlend =
@@ -563,11 +561,11 @@ function bootDesignB() {
     lights.update(focusPos, sunsetBlend);
     ocean.update(
       dt,
-      elapsed,
+      waveElapsed,
       focusPos,
       sampleState.boardTan,
-      worldStage === 'surf',
-      povCam.binocularsActive || camInfo.zoomBlend > 0.25,
+      worldStage === 'surf' && !wavesPaused,
+      false,
       sunsetBlend
     );
     sky.update(elapsed, camera.position, sunsetBlend);
@@ -588,7 +586,6 @@ function bootDesignB() {
     }
 
     shell.updateUI(sampleState, camInfo, {
-      binoculars: povCam.binocularsActive,
       worldStage
     });
 
@@ -615,7 +612,7 @@ function bootDesignB() {
   activeInstance = {
     destroy() {
       running = false;
-      clearSwapTimers();
+      soundscape.suspend();
       if (rafId) window.cancelAnimationFrame(rafId);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('pointerdown', onPointerDown);
@@ -628,7 +625,6 @@ function bootDesignB() {
       window.removeEventListener('touchend', onTouchEnd);
       window.removeEventListener('touchcancel', onTouchEnd);
       rootEl.classList.remove('dpb-pov-active', 'dpb-pov-dragging');
-      window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('dp:lang', onLangChange);
       document.removeEventListener('click', onNavClick, true);
