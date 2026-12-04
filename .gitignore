@@ -1,0 +1,17 @@
+# Variabili d'ambiente locali e segreti
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+!.env.example
+
+# File di sistema e temporanei
+.DS_Store
+Thumbs.db
+*.tmp
+*.temp
+*.log
+
+# Tooling locale / build
+.wrangler/
+node_modules/

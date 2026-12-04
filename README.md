@@ -76,7 +76,7 @@ Tutti i testi della homepage sono centralizzati nei file JSON dentro la cartella
 3. Modifica la frase mantenendo intatte le virgolette e la virgola alla fine della riga.
 4. Salva il file. Al ricaricamento del browser le modifiche saranno attive istantaneamente.
 
-> **💡 Nota tecnica:** Il file `assets/js/i18n.js` include un meccanismo automatico di fallback: se apri il file `index.html` direttamente con doppio click (protocollo `file://`), il sito userà il dizionario interno senza errori CORS; se il sito gira su un server web locale o in produzione su Vercel, caricherà dinamicamente i file JSON.
+> **💡 Nota tecnica:** Il file `assets/js/i18n.js` include un meccanismo automatico di fallback: se apri il file `index.html` direttamente con doppio click (protocollo `file://`), il sito userà il dizionario interno senza errori CORS; se il sito gira su un server web locale o in produzione su Cloudflare Pages, caricherà dinamicamente i file JSON.
 
 ---
 
@@ -110,38 +110,39 @@ Puoi fare doppio click sul file `index.html` da Esplora File di Windows:
 Il form contatti invia i dati in modo completamente trasparente e asincrono (AJAX via `fetch`), **senza aprire alcun programma o client di posta sul computer dell'utente**, mostrando un feedback visivo immediato direttamente nella pagina (*Inviato con successo* o eventuale errore).
 
 ### 🛠️ Come funziona l'architettura:
-1. **Frontend (`assets/js/main.js`):** Invia una richiesta HTTP `POST` a `/api/contact` con i campi compilati (`name`, `email`, `phone`, `message`, `lang`).
-2. **Serverless Backend (`api/contact.js`):** Eseguito automaticamente su **Vercel**:
-   - Salva il lead in tempo reale su **Supabase** (tabella `leads`).
-   - Invia la notifica via **Resend** a:
-     - `giulianoguerriero@gmail.com`
-     - `marco.guerriero1994@gmail.com`
-   - Risponde al frontend con esito positivo `{ success: true }`.
+1. **Frontend (`assets/js/main.js`):** Invia una richiesta HTTP `POST` a `/api/contact` con i campi compilati (`name`, `email`, `phone`, `message`, `lang`, `page_url`).
+2. **Pages Function (`functions/api/contact.js`):** Eseguita automaticamente su **Cloudflare Pages**:
+   - Salva il lead in tempo reale su **Cloudflare D1** (binding `DB`, tabella `leads`).
+   - Invia tramite **Brevo** (`https://api.brevo.com/v3/smtp/email`):
+     - una notifica interna al team (`NOTIFICATION_EMAILS`, es. `giulianoguerriero@gmail.com`, `marco.guerriero1994@gmail.com`);
+     - un'email automatica di ringraziamento al cliente nella lingua rilevata (`it`, `en`, `es`).
+   - Risponde al frontend con `{ success: true }`.
 
-### 🗄️ Setup Database Supabase:
-1. Apri il tuo progetto su [Supabase](https://supabase.com).
-2. Vai su **SQL Editor** nel menu a sinistra.
-3. Copia e incolla l'intero contenuto del file [`supabase/schema.sql`](file:///c:/Users/Utente/source/repos/Workspace/digital-peak/supabase/schema.sql) ed esegui la query.
-4. Verrà creata la tabella `leads` con indici, campi profilati e Row Level Security (RLS) già configurata.
+### 🗄️ Setup Database Cloudflare D1:
+1. Apri la dashboard di **Cloudflare** ➔ **Storage & Databases** ➔ **D1 SQL Database**.
+2. Seleziona (o crea) il database del progetto e apri la scheda **Console**.
+3. Copia ed esegui l'intero contenuto del file [`db/schema.sql`](db/schema.sql) per creare la tabella `leads` e i relativi indici.
+4. Nel progetto **Cloudflare Pages** ➔ **Settings** ➔ **Functions** ➔ **D1 database bindings**, verifica che esista il binding con **Variable name** `DB` collegato al database (sia per *Production* che per *Preview*).
 
-### 🔑 Configurazione Variabili d'Ambiente su Vercel:
-Vai nel pannello del progetto su Vercel ➔ **Settings** ➔ **Environment Variables** e inserisci le chiavi (vedi [`.env.example`](file:///c:/Users/Utente/source/repos/Workspace/digital-peak/.env.example)):
-* `SUPABASE_URL`: l'URL del tuo database Supabase (es. `https://xxxx.supabase.co`)
-* `SUPABASE_ANON_KEY`: la chiave API anon/public di Supabase
-* `RESEND_API_KEY`: la tua API key di [Resend](https://resend.com)
+### 🔑 Configurazione Variabili d'Ambiente su Cloudflare Pages:
+Vai nel pannello del progetto su Cloudflare Pages ➔ **Settings** ➔ **Environment variables** (per *Production* e *Preview*) e inserisci le chiavi indicate in [`.env.example`](.env.example):
+* `BREVO_API_KEY`: la tua API key v3 di [Brevo](https://www.brevo.com) (consigliata come *Secret*)
+* `BREVO_SENDER_EMAIL`: l'indirizzo email del mittente verificato su Brevo
+* `BREVO_SENDER_NAME`: il nome visualizzato del mittente (default: `Digital Peak`)
 * `NOTIFICATION_EMAILS`: `giulianoguerriero@gmail.com,marco.guerriero1994@gmail.com`
+* `SITE_URL`: URL pubblico del sito usato nei link delle email (default: `https://dev.jbm.agency`)
 
 ---
 
 ## 🚀 Architettura di Deployment & Cloud
 
 ```text
-┌────────────────┐       ┌────────────────┐       ┌────────────────┐
-│     GITHUB     │ ────> │     VERCEL     │ ────> │    SUPABASE    │
-│ (Repo & CI/CD) │       │ (Static Host)  │       │ (DB & Backend) │
-└────────────────┘       └────────────────┘       └────────────────┘
+┌────────────────┐       ┌──────────────────┐       ┌───────────────────────┐
+│     GITHUB     │ ────> │ CLOUDFLARE PAGES │ ────> │ CLOUDFLARE D1 + BREVO │
+│ (Repo & CI/CD) │       │ (Static + Funcs) │       │ (DB SQLite & Email)   │
+└────────────────┘       └──────────────────┘       └───────────────────────┘
 ```
 
 1. **Version Control:** Repository Git su **GitHub**.
-2. **Frontend Hosting:** **Vercel** collegato direttamente al branch `main` di GitHub per deploy continui e automatici a ogni push.
-3. **Backend & Database:** **Supabase** per database PostgreSQL, API REST/GraphQL e autenticazione/lead tracking quando necessario.
+2. **Frontend & Serverless:** **Cloudflare Pages** collegato al repository GitHub per deploy automatici e funzioni edge in `functions/api/*`.
+3. **Database & Email:** **Cloudflare D1** (SQLite serverless tramite binding `DB`) per la persistenza dei lead e **Brevo** (API REST v3) per notifiche al team ed email transazionali.

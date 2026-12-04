@@ -1829,12 +1829,12 @@ html[data-design="B"] .footer-list a:hover {
 }
 
 @media (max-width: 767px) {
-  /* 1. Struttura Navbar su riga unica compatta e bilanciata */
+  /* 1. Struttura Navbar su riga unica compatta e bilanciata (IT / EN / ES) */
   html[data-design="B"] .site-nav {
     top: 8px;
-    left: 10px;
-    right: 10px;
-    padding: 0 11px;
+    left: 8px;
+    right: 8px;
+    padding: 0 8px;
     border-radius: 14px;
   }
   html[data-design="B"] .nav-inner {
@@ -1842,15 +1842,15 @@ html[data-design="B"] .footer-list a:hover {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    height: 46px;
-    gap: 6px;
+    height: 44px;
+    gap: 4px;
     padding: 0;
   }
 
   /* 2. Lato sinistro (Logo): mostra solo il pittogramma/icona nascondendo la scritta "DIGITALPEAK" */
   html[data-design="B"] .nav-logo {
-    width: 42px;
-    height: 22px;
+    width: 34px;
+    height: 18px;
     min-height: 0;
     overflow: hidden;
     display: inline-flex;
@@ -1859,14 +1859,14 @@ html[data-design="B"] .footer-list a:hover {
     flex-shrink: 0;
   }
   html[data-design="B"] .nav-logo img {
-    width: 42px;
-    height: 28px;
+    width: 34px;
+    height: 22.6px;
     max-width: none;
     object-fit: fill;
     display: block;
   }
 
-  /* 3. Centro (Navigazione): "Chi siamo" e "Servizi" affiancati sulla stessa riga senza mai andare a capo */
+  /* 3. Centro (Navigazione): "Chi siamo" / "Quiénes Somos" e "Servizi" / "Servicios" affiancati sulla stessa riga */
   html[data-design="B"] .nav-links {
     position: static;
     margin: 0;
@@ -1875,7 +1875,7 @@ html[data-design="B"] .footer-list a:hover {
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    gap: 11px;
+    gap: 7px;
     border: none;
     border-radius: 0;
     background: transparent;
@@ -1886,20 +1886,20 @@ html[data-design="B"] .footer-list a:hover {
     flex-shrink: 0;
   }
   html[data-design="B"] .nav-links a {
-    min-height: 32px;
-    padding: 0 2px;
-    font-size: 12px;
+    min-height: 30px;
+    padding: 0 1px;
+    font-size: clamp(10.5px, 2.85vw, 12px);
     font-weight: 700;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.01em;
     white-space: nowrap;
     border-radius: 6px;
   }
 
-  /* 4. Lato destro: pulsante "Contattaci" + Selettore lingua dropdown ("IT ▾") con identica altezza (32px) */
+  /* 4. Lato destro: pulsante "Contattaci" + dropdown lingua ("IT ▾") + ingranaggio con identica altezza (30px) */
   html[data-design="B"] .nav-actions {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     margin-left: 0;
     flex-shrink: 0;
   }
@@ -1913,13 +1913,13 @@ html[data-design="B"] .footer-list a:hover {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 32px;
-    min-height: 32px;
-    padding: 0 11px;
-    font-size: 12px;
+    height: 30px;
+    min-height: 30px;
+    padding: 0 8px;
+    font-size: clamp(10.5px, 2.85vw, 11.5px);
     font-weight: 700;
     line-height: 1;
-    border-radius: 9px;
+    border-radius: 8px;
     white-space: nowrap;
   }
   html[data-design="B"] .lang-switcher {
@@ -1927,22 +1927,22 @@ html[data-design="B"] .footer-list a:hover {
     padding: 0;
     background: transparent;
     border: none;
-    border-radius: 9px;
+    border-radius: 8px;
   }
   html[data-design="B"] .lang-trigger {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 3px;
-    height: 32px;
-    min-height: 32px;
-    padding: 0 8px;
-    border-radius: 9px;
+    gap: 2px;
+    height: 30px;
+    min-height: 30px;
+    padding: 0 6px;
+    border-radius: 8px;
     border: 1px solid rgba(18, 36, 42, 0.14);
     background: rgba(18, 36, 42, 0.06);
     color: var(--b-ink);
     font-family: 'JetBrains Mono', monospace;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 700;
     line-height: 1;
     cursor: pointer;
@@ -2324,9 +2324,9 @@ html[data-design="B"] .dpb-qs-sep {
 
 @media (max-width: 767px) {
   html[data-design="B"] .dpb-qs-gear {
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
   }
   html[data-design="B"] .dpb-qs-gear-svg {
     width: 15px;
