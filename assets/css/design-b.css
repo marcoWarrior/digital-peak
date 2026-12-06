@@ -595,6 +595,13 @@ html[data-design="B"] .dpb-gh-trail {
   html[data-design="B"].dpb-pov-active.dpb-pov-dragging body,
   html[data-design="B"].dpb-pov-active.dpb-pov-dragging * {
     cursor: grabbing !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+  }
+
+  html[data-design="B"].dpb-pov-active.dpb-pov-dragging .dpb-pov-card,
+  html[data-design="B"].dpb-pov-active.dpb-pov-dragging .dpb-card {
+    pointer-events: none !important;
   }
 }
 

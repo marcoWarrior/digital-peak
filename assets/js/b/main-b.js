@@ -319,10 +319,19 @@ function bootDesignB() {
     ) {
       return;
     }
+    e.preventDefault();
+    if (window.getSelection) {
+      const sel = window.getSelection();
+      if (sel && typeof sel.removeAllRanges === 'function') sel.removeAllRanges();
+    }
     isDesktopDragging = true;
     lastDesktopX = e.clientX;
     lastDesktopY = e.clientY;
     setDragging(true);
+  };
+
+  const onSelectStart = (e) => {
+    if (isDesktopDragging) e.preventDefault();
   };
 
   // Rilascio ovunque (anche fuori dal canvas/finestra) => il cursore torna sempre a grab
@@ -352,7 +361,8 @@ function bootDesignB() {
       povCam.nudgeDesktopDrag(dx, dy, worldStage);
     }
   };
-  window.addEventListener('pointerdown', onPointerDown, { passive: true });
+  window.addEventListener('pointerdown', onPointerDown, { passive: false });
+  document.addEventListener('selectstart', onSelectStart);
   window.addEventListener('pointerup', onPointerUp, { passive: true });
   window.addEventListener('pointercancel', onPointerUp, { passive: true });
   window.addEventListener('blur', onWindowBlur);
@@ -616,6 +626,7 @@ function bootDesignB() {
       if (rafId) window.cancelAnimationFrame(rafId);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('selectstart', onSelectStart);
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerUp);
       window.removeEventListener('blur', onWindowBlur);
