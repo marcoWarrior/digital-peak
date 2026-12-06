@@ -132,17 +132,17 @@ function bootDesignB() {
       navigateToChapter(chapterIdx);
     },
     onTriggerPrep() {
-      if (worldStage !== 'diorama' || (rig && rig.activeChapterIdx !== 1)) {
-        navigateToChapter(1, () => povRig && povRig.triggerPrepAction());
+      if (worldStage !== 'diorama' || (rig && rig.activeChapterIdx !== 2)) {
+        navigateToChapter('step-prep', () => povRig && povRig.triggerPrepAction());
       } else if (povRig) {
         povRig.triggerPrepAction();
       }
     },
     onHotspot(key) {
       if (key === 'prep') {
-        navigateToChapter(1, () => povRig && povRig.triggerPrepAction());
+        navigateToChapter('step-prep', () => povRig && povRig.triggerPrepAction());
       } else if (key === 'action') {
-        navigateToChapter(2);
+        navigateToChapter('step-azione');
       }
     },
     onToggleAudio() {
@@ -254,7 +254,7 @@ function bootDesignB() {
   function navigateToChapter(chapterTarget, afterSwapCb) {
     const clamped = resolveChapterIndex(chapterTarget);
     const ch = POV_CHAPTERS[clamped];
-    const targetStage = ch.stage || (clamped <= 1 ? 'diorama' : 'surf');
+    const targetStage = ch.stage || (clamped <= 2 ? 'diorama' : 'surf');
 
     ensureLandmarkBuilt(ch.landmarkIdx);
     if (targetStage === 'surf') ensureLandmarkBuilt(ch.landmarkIdx + 1);
@@ -413,7 +413,7 @@ function bootDesignB() {
     const anchor = e.target.closest('a[data-target], a.nav-logo[href="#home"]');
     if (!anchor) return;
     const target = anchor.getAttribute('data-target') || anchor.getAttribute('href');
-    const navMap = { '#home': 0, '#about': 3, '#contact': 8 };
+    const navMap = { '#home': 'step-intro', '#about': 'strategy', '#contact': 'the-peak' };
     if (navMap[target] !== undefined) {
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -446,7 +446,7 @@ function bootDesignB() {
   window.addEventListener('resize', onResize);
 
   if (window.location.hash) {
-    const hashMap = { '#about': 3, '#services': 3, '#contact': 8 };
+    const hashMap = { '#about': 'strategy', '#services': 'strategy', '#contact': 'the-peak' };
     const idx = hashMap[window.location.hash];
     if (idx !== undefined) {
       window.setTimeout(() => navigateToChapter(idx), 120);
@@ -554,7 +554,7 @@ function bootDesignB() {
     // Transizione graduale al tramonto dorato-corallo avvicinandosi a 09 · The Peak
     const sunsetBlend =
       worldStage === 'surf'
-        ? Math.max(0, Math.min(1, (sampleState.progress - 0.88) / 0.11))
+        ? Math.max(0, Math.min(1, (sampleState.progress - 0.89) / 0.1))
         : 0;
 
     const focusPos = worldStage === 'surf' ? sampleState.boardPos : sampleState.eyePos;

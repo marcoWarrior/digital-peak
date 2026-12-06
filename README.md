@@ -6,28 +6,50 @@
 
 ## 📁 Struttura del Progetto (Clean Architecture)
 
-Il progetto adotta un'architettura standard per siti web moderni, scalabile e manutenibile:
+Il progetto è **100% statico + Cloudflare Pages Functions**, senza bundler né dipendenze npm in produzione:
 
 ```text
 digital-peak/
 │
-├── index.html                     # Homepage con navigazione e panoramica dei 6 servizi
-├── README.md                      # Documentazione completa e guida operativa
+├── index.html                     # Homepage con esperienza 3D POV (Design B)
+├── dev-server.js                  # Server HTTP statico locale (porta 3000)
+├── AGENTS.md                      # Istruzioni sintetiche di progetto per agenti AI
+├── README.md                      # Documentazione operativa e architettura
+├── .env.example                   # Template variabili d'ambiente Cloudflare / Brevo
 │
-├── assets/                        # Risorse statiche condivise
+├── db/
+│   └── schema.sql                 # Schema SQLite per Cloudflare D1 (tabella leads)
+│
+├── functions/
+│   └── api/
+│       └── contact.js             # Cloudflare Pages Function POST /api/contact (D1 + Brevo)
+│
+├── assets/
 │   ├── css/
-│   │   └── style.css              # Foglio di stile globale (design system, variabili CSS, responsive)
+│   │   ├── base.css               # Design system base, variabili CSS, layout condiviso
+│   │   ├── design-b.css           # Stili Design B (POV Coastal Experience + UI responsive)
+│   │   └── style.css              # Stili aggiuntivi condivisi
 │   ├── js/
-│   │   ├── i18n.js                # Motore multilingua (IT, EN, ES) con supporto offline
-│   │   └── main.js                # Interazioni UI, hamburger menu, scroll reveal, parallax, form
-│   ├── img/
-│   │   └── DigitalPeak_Logo.png   # Logo ufficiale dell'agenzia
-│   └── locales/                   # File JSON delle traduzioni (modificabili dal team marketing)
+│   │   ├── design-boot.js         # Attivazione sincrona Design B e anti-FOUC
+│   │   ├── i18n.js                # Motore multilingua (IT, EN, ES) con fallback offline
+│   │   ├── main.js                # UI condivisa, menu mobile, navigazione e form contatti
+│   │   └── b/                     # Motore 3D POV Three.js (attivo SOLO su index.html)
+│   │       ├── main-b.js          # Entry point scena 3D, tappe e ciclo di vita
+│   │       ├── actor/             # Rig prima persona (tavola / mano)
+│   │       ├── core/              # Camera POV, loader GLB, materiali PBR, scroll-rig, soundscape
+│   │       ├── landmarks/         # Isole e monumenti 3D delle tappe (01..07)
+│   │       ├── ui/panels.js       # Pannelli vetro, bussola, hint e controlli POV
+│   │       └── world/             # Cielo, luci e oceano shader/PBR
+│   ├── models/                    # Modelli 3D (.glb/.gltf) e texture PBR (assets_glb, polyhaven)
+│   ├── vendor/                    # Librerie locali (Three.js ESM, GLTFLoader, DRACOLoader, GSAP)
+│   ├── img/                       # Logo ufficiale e favicon
+│   └── locales/                   # Dizionari traduzioni JSON modificabili dal team
 │       ├── it.json                # Italiano (default)
 │       ├── en.json                # Inglese
 │       └── es.json                # Spagnolo
 │
-└── pages/                         # Pagine dedicate alle 6 macro-aree di servizio
+└── pages/                         # Pagine interne statiche (senza motore 3D)
+    ├── servizi.html               # Indice panoramico dei servizi
     ├── agentic-ai.html            # Area Agentic AI (Marco)
     ├── marketing-automation.html  # Area Marketing Automation (Marco)
     ├── siti-web.html              # Area Siti & App Web (Marco)
@@ -38,19 +60,14 @@ digital-peak/
 
 ---
 
-## 🎨 Design attivi (branch estyling-digital-peak\)
+## 🎨 Esperienza Attiva (branch `restyling-digital-peak`)
 
 | Design | Stato | Note |
 |---|---|---|
-| **D — Peak Run** | Attivo | Scena WebGL2 (raymarching) con navigazione spaziale e micro-gioco. File: \ssets/css/design-d.css\, \ssets/js/d/*\ |
-| **B — POV Coastal 3D (PBR)** | Attivo (default) | Esperienza 3D in Prima Persona (POV/VR style) solo su Home: 3 Step interattivi (Studio con binocolo, Preparazione tavola/leash/GPS, Azione surf in 1ª persona con tavola e piedi visibili) + costa PBR fino a The Peak. Pagine interne pulite senza 3D. File: `assets/css/design-b.css`, `assets/js/b/*` |
-| **B-backup — Golden Coast PBR** | Backup congelato | Snapshot precedente in 3ª persona accessibile via `?design=B-backup`. File: `assets/css/design-b-backup.css`, `assets/js/b-backup/*` |
+| **B — POV Coastal 3D (PBR)** | **Unico design attivo** | Esperienza 3D in Prima Persona (`?design=B` / default in [`assets/js/design-boot.js`](assets/js/design-boot.js)) attiva **solo su `index.html`**: Baia iniziale (`Studio` con binocolo, `Preparazione`, `Azione`) + navigazione costiera fino a `The Peak` (tramonto, delfini e form contatti). Pagine interne (`pages/*.html`) pulite senza WebGL. File: `assets/css/design-b.css`, `assets/js/b/*`. |
 
-Le vecchie varianti A/B/C sono state rimosse. Il parametro \?design=D\ viene propagato su tutti i link interni da \ssets/js/design-boot.js\.
-
-**Avvio locale:** ode dev-server.js\ e apri \http://localhost:3000/?design=D\.
-
-> **Audio:** la traccia in \ssets/audio/\ è caricata solo al primo click/scroll. È un brano commerciale: va bene per prove interne, per la produzione serve una licenza.
+> Le varianti precedenti (A, C, B-backup e D) sono state rimosse.  
+> **Audio ambientale:** gestito via Web Audio API procedurale in [`assets/js/b/core/soundscape.js`](assets/js/b/core/soundscape.js) (nessun file MP3 esterno richiesto).
 
 ---
 
@@ -65,7 +82,7 @@ Le vecchie varianti A/B/C sono state rimosse. Il parametro \?design=D\ viene pro
 
 ## 🌐 Guida alle Traduzioni (Per Giuliano / Content Manager)
 
-Tutti i testi della homepage sono centralizzati nei file JSON dentro la cartella `assets/locales/`:
+Tutti i testi del sito sono centralizzati nei file JSON dentro `assets/locales/`:
 - `assets/locales/it.json` per l'Italiano
 - `assets/locales/en.json` per l'Inglese
 - `assets/locales/es.json` per lo Spagnolo
@@ -76,61 +93,64 @@ Tutti i testi della homepage sono centralizzati nei file JSON dentro la cartella
 3. Modifica la frase mantenendo intatte le virgolette e la virgola alla fine della riga.
 4. Salva il file. Al ricaricamento del browser le modifiche saranno attive istantaneamente.
 
-> **💡 Nota tecnica:** Il file `assets/js/i18n.js` include un meccanismo automatico di fallback: se apri il file `index.html` direttamente con doppio click (protocollo `file://`), il sito userà il dizionario interno senza errori CORS; se il sito gira su un server web locale o in produzione su Cloudflare Pages, caricherà dinamicamente i file JSON.
+> **💡 Nota tecnica:** Il file [`assets/js/i18n.js`](assets/js/i18n.js) include un meccanismo automatico di fallback per i test statici, mentre su server HTTP locale o in produzione su Cloudflare Pages carica dinamicamente i file JSON.
 
 ---
 
 ## 🖱️ Risoluzione del Cursore
 
-**Problema riscontrato:** Su schermi desktop il puntatore del mouse spariva improvvisamente su qualsiasi sfondo (bianco, scuro o colorato).  
-**Causa:** Nel CSS era presente la regola globale `body { cursor: none; }` unita a script del cursore custom basati su `mix-blend-mode: difference`, che rendevano invisibile il cursore di sistema.  
-**Soluzione applicata:** 
-- Rimosso `cursor: none;` dal `body`.
-- Eliminati tutti gli overlay del cursore custom.
-- Il puntatore di sistema standard è ora sempre visibile su ogni dispositivo, con feedback `cursor: pointer` su tutti i bottoni e link cliccabili.
+**Problema riscontrato:** Su schermi desktop il puntatore del mouse spariva improvvisamente su qualsiasi sfondo.  
+**Soluzione applicata:**
+- Rimosso `cursor: none;` e gli overlay del cursore custom.
+- Il puntatore di sistema standard è sempre visibile, con feedback `cursor: pointer` sui controlli cliccabili e `grab`/`grabbing` sul canvas 3D durante l'esplorazione POV.
 
 ---
 
-## 🧪 Come Testare il Sito
+## 🧪 Avvio & Test Locale
 
-### Metodo 1: Doppio Click Diretto su `index.html` (Test Rapido)
-Puoi fare doppio click sul file `index.html` da Esplora File di Windows:
-- Si aprirà nel tuo browser predefinito (`file:///...`).
-- Funzionano tutte le grafiche, immagini, layout responsive, transizioni, menu hamburger e lo switcher di lingua (grazie al fallback offline).
+### Metodo 1: Server Locale Node (Consigliato per Frontend & 3D)
+Dalla root del progetto esegui:
+```bash
+node dev-server.js
+```
+Apri poi nel browser:
+- `http://127.0.0.1:3000/?design=B` (oppure `http://localhost:3000`)
 
-### Metodo 2: VS Code Live Server (Consigliato per lo Sviluppo)
-1. Installa l'estensione **Live Server** di VS Code.
-2. Fai tasto destro su `index.html` ➔ **Open with Live Server**.
-3. Il sito girerà su `http://127.0.0.1:5500`, consentendo l'aggiornamento automatico ad ogni salvataggio dei file JSON e del codice.
+> Il server locale è necessario affinché funzionino i moduli JavaScript ES (`type="module"`), il caricamento dei modelli 3D `.glb`/`.gltf` e i file JSON di `assets/locales/`.
+
+### Metodo 2: Test Full-Stack con Cloudflare Wrangler (Frontend + `/api/contact` + D1)
+Per testare localmente anche l'invio del form e il salvataggio su D1:
+1. Copia `.env.example` in `.dev.vars` (ignorato da Git) e compila le variabili Brevo.
+2. Avvia Pages Dev con Wrangler collegando il database D1 locale (`DB`).
 
 ---
 
 ## ✉️ Gestione del Form Contatti (Full Stack Architecture)
 
-Il form contatti invia i dati in modo completamente trasparente e asincrono (AJAX via `fetch`), **senza aprire alcun programma o client di posta sul computer dell'utente**, mostrando un feedback visivo immediato direttamente nella pagina (*Inviato con successo* o eventuale errore).
+Il form contatti invia i dati in modo asincrono (AJAX via `fetch`), **senza aprire client di posta esterni**, mostrando un feedback visivo immediato direttamente nella pagina.
 
 ### 🛠️ Come funziona l'architettura:
-1. **Frontend (`assets/js/main.js`):** Invia una richiesta HTTP `POST` a `/api/contact` con i campi compilati (`name`, `email`, `phone`, `message`, `lang`, `page_url`).
-2. **Pages Function (`functions/api/contact.js`):** Eseguita automaticamente su **Cloudflare Pages**:
+1. **Frontend ([`assets/js/main.js`](assets/js/main.js)):** invia `POST /api/contact` con `name`, `email`, `phone`, `message`, `lang`, `page_url`.
+2. **Pages Function ([`functions/api/contact.js`](functions/api/contact.js)):** eseguita automaticamente su **Cloudflare Pages**:
    - Salva il lead in tempo reale su **Cloudflare D1** (binding `DB`, tabella `leads`).
    - Invia tramite **Brevo** (`https://api.brevo.com/v3/smtp/email`):
-     - una notifica interna al team (`NOTIFICATION_EMAILS`, es. `giulianoguerriero@gmail.com`, `marco.guerriero1994@gmail.com`);
+     - una notifica interna al team (`NOTIFICATION_EMAILS`);
      - un'email automatica di ringraziamento al cliente nella lingua rilevata (`it`, `en`, `es`).
    - Risponde al frontend con `{ success: true }`.
 
 ### 🗄️ Setup Database Cloudflare D1:
 1. Apri la dashboard di **Cloudflare** ➔ **Storage & Databases** ➔ **D1 SQL Database**.
 2. Seleziona (o crea) il database del progetto e apri la scheda **Console**.
-3. Copia ed esegui l'intero contenuto del file [`db/schema.sql`](db/schema.sql) per creare la tabella `leads` e i relativi indici.
-4. Nel progetto **Cloudflare Pages** ➔ **Settings** ➔ **Functions** ➔ **D1 database bindings**, verifica che esista il binding con **Variable name** `DB` collegato al database (sia per *Production* che per *Preview*).
+3. Esegui il contenuto di [`db/schema.sql`](db/schema.sql) per creare la tabella `leads` e i relativi indici.
+4. Nel progetto **Cloudflare Pages** ➔ **Settings** ➔ **Functions** ➔ **D1 database bindings**, configura **Variable name** `DB` verso il database (sia per *Production* che per *Preview*).
 
 ### 🔑 Configurazione Variabili d'Ambiente su Cloudflare Pages:
-Vai nel pannello del progetto su Cloudflare Pages ➔ **Settings** ➔ **Environment variables** (per *Production* e *Preview*) e inserisci le chiavi indicate in [`.env.example`](.env.example):
-* `BREVO_API_KEY`: la tua API key v3 di [Brevo](https://www.brevo.com) (consigliata come *Secret*)
-* `BREVO_SENDER_EMAIL`: l'indirizzo email del mittente verificato su Brevo
-* `BREVO_SENDER_NAME`: il nome visualizzato del mittente (default: `Digital Peak`)
-* `NOTIFICATION_EMAILS`: `giulianoguerriero@gmail.com,marco.guerriero1994@gmail.com`
-* `SITE_URL`: URL pubblico del sito usato nei link delle email (default: `https://dev.jbm.agency`)
+Inserisci le variabili indicate in [`.env.example`](.env.example) in **Settings** ➔ **Environment variables** (*Production* e *Preview*):
+- `BREVO_API_KEY`: API key v3 di [Brevo](https://www.brevo.com) (consigliata come *Secret*)
+- `BREVO_SENDER_EMAIL`: indirizzo email del mittente verificato su Brevo
+- `BREVO_SENDER_NAME`: nome visualizzato del mittente (default: `Digital Peak`)
+- `NOTIFICATION_EMAILS`: destinatari notifiche lead separati da virgola
+- `SITE_URL`: URL pubblico del sito usato nei link delle email (default: `https://dev.jbm.agency`)
 
 ---
 
@@ -143,6 +163,6 @@ Vai nel pannello del progetto su Cloudflare Pages ➔ **Settings** ➔ **Environ
 └────────────────┘       └──────────────────┘       └───────────────────────┘
 ```
 
-1. **Version Control:** Repository Git su **GitHub**.
-2. **Frontend & Serverless:** **Cloudflare Pages** collegato al repository GitHub per deploy automatici e funzioni edge in `functions/api/*`.
-3. **Database & Email:** **Cloudflare D1** (SQLite serverless tramite binding `DB`) per la persistenza dei lead e **Brevo** (API REST v3) per notifiche al team ed email transazionali.
+1. **Version Control:** Repository Git su **GitHub** (branch attivo `restyling-digital-peak`).
+2. **Frontend & Serverless:** **Cloudflare Pages** per hosting statico ed edge functions in `functions/api/*`.
+3. **Database & Email:** **Cloudflare D1** (binding `DB`) per la persistenza dei lead e **Brevo** (API REST v3) per notifiche ed email transazionali.

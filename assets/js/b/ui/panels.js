@@ -25,7 +25,7 @@ const B_I18N = {
     b_prep_btn: '🏄 Prepara la Tavola',
     b_prep_done: '✓ Tavola Pronta',
     b_enter_water: '🌊 Entra in Acqua',
-    b_surf_btn: 'Servizi',
+    b_surf_btn: 'Servizi →',
     b_forward: 'Avanti →',
     b_back_bay: '← Baia',
     b_prev_bay: '← Indietro',
@@ -45,12 +45,12 @@ const B_I18N = {
     b_trans_bay: 'RIENTRO ALLA BAIA DI PARTENZA',
     b_bino_scan: 'SCANSIONE CORRENTI MARINE · CLUSTER AD ALTA RESA ATTIVO',
     b_bays: {
-      3: 'Il Promontorio del Faro',
-      4: 'Il Porto Commerciale',
-      5: 'La Baia del Mercato',
-      6: 'Lo Scoglio del Robot AI',
-      7: 'I Cantieri & Le Chiuse',
-      8: 'Tramonto sull\'Orizzonte & Delfini'
+      4: 'Il Promontorio del Faro',
+      5: 'Il Porto Commerciale',
+      6: 'La Baia del Mercato',
+      7: 'Lo Scoglio del Robot AI',
+      8: 'I Cantieri & Le Chiuse',
+      9: 'Tramonto sull\'Orizzonte & Delfini'
     }
   },
   en: {
@@ -66,7 +66,7 @@ const B_I18N = {
     b_prep_btn: '🏄 Prepare Surfboard',
     b_prep_done: '✓ Board Ready',
     b_enter_water: '🌊 Enter the Water',
-    b_surf_btn: 'Services',
+    b_surf_btn: 'Services →',
     b_forward: 'Next →',
     b_back_bay: '← Bay',
     b_prev_bay: '← Back',
@@ -86,12 +86,12 @@ const B_I18N = {
     b_trans_bay: 'RETURNING TO STARTING BAY',
     b_bino_scan: 'OCEAN CURRENT SCAN · HIGH-YIELD CLUSTER DETECTED',
     b_bays: {
-      3: 'Lighthouse Headland',
-      4: 'Commercial Harbor',
-      5: 'Seaside Market Bay',
-      6: 'AI Navigator Islet',
-      7: 'Shipyards & Smart Locks',
-      8: 'Golden Sunset & Dolphin Pod'
+      4: 'Lighthouse Headland',
+      5: 'Commercial Harbor',
+      6: 'Seaside Market Bay',
+      7: 'AI Navigator Islet',
+      8: 'Shipyards & Smart Locks',
+      9: 'Golden Sunset & Dolphin Pod'
     }
   },
   es: {
@@ -107,7 +107,7 @@ const B_I18N = {
     b_prep_btn: '🏄 Preparar la Tabla',
     b_prep_done: '✓ Tabla Lista',
     b_enter_water: '🌊 Entrar al Agua',
-    b_surf_btn: 'Servicios',
+    b_surf_btn: 'Servicios →',
     b_forward: 'Siguiente →',
     b_back_bay: '← Bahía',
     b_prev_bay: '← Atrás',
@@ -127,23 +127,23 @@ const B_I18N = {
     b_trans_bay: 'REGRESANDO A LA BAHÍA INICIAL',
     b_bino_scan: 'ESCANEO DE CORRIENTES · CLÚSTER DE ALTO RENDIMIENTO',
     b_bays: {
-      3: 'El Promontorio del Faro',
-      4: 'El Puerto Comercial',
-      5: 'La Bahía del Mercado',
-      6: 'El Islote del Robot IA',
-      7: 'Astilleros y Esclusas',
-      8: 'Atardecer Dorado y Delfines'
+      4: 'El Promontorio del Faro',
+      5: 'El Puerto Comercial',
+      6: 'La Bahía del Mercado',
+      7: 'El Islote del Robot IA',
+      8: 'Astilleros y Esclusas',
+      9: 'Atardecer Dorado y Delfines'
     }
   }
 };
 
 const COMPASS_BAY_LABELS = {
-  3: 'Strategy',
-  4: 'Lead Gen',
-  5: 'Ecommerce',
-  6: 'AI',
-  7: 'Automation',
-  8: 'The Peak'
+  strategy: 'Strategy',
+  leadgen: 'Lead Gen',
+  ecommerce: 'Ecommerce',
+  'agentic-ai': 'AI',
+  automation: 'Automation',
+  'the-peak': 'The Peak'
 };
 
 const CARDINALS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
@@ -233,8 +233,8 @@ export function buildPovHomeShell(handlers) {
   root.id = 'dpbRoot';
   root.className = 'dpb-root dpb-pov-home';
 
-  const stepChapters = POV_CHAPTERS.slice(0, 3);
-  const bayChapters = POV_CHAPTERS.slice(3);
+  const stepChapters = POV_CHAPTERS.filter((c) => c.kind === 'step');
+  const bayChapters = POV_CHAPTERS.filter((c) => c.kind === 'bay');
 
   root.innerHTML = `
     <canvas id="dpbWorldCanvas" class="dpb-world-canvas" aria-hidden="true"></canvas>
@@ -305,7 +305,7 @@ export function buildPovHomeShell(handlers) {
           .map(
             (s, i) => `
           <button type="button" class="dpb-wp-btn dpb-wp-step ${i === 0 ? 'is-active' : ''}" data-chapter-idx="${s.idx}">
-            <span class="dpb-wp-code">${s.code}</span>
+            ${s.code ? `<span class="dpb-wp-code">${s.code}</span>` : ''}
             <span class="dpb-wp-step-label" data-i18n="method_${s.stepNum}_title">${s.name}</span>
           </button>`
           )
@@ -319,7 +319,7 @@ export function buildPovHomeShell(handlers) {
             (s) => `
           <button type="button" class="dpb-wp-btn dpb-wp-compass" data-chapter-idx="${s.idx}">
             <span class="dpb-wp-dot"></span>
-            <span class="dpb-wp-name">${COMPASS_BAY_LABELS[s.idx] || s.name}</span>
+            <span class="dpb-wp-name">${COMPASS_BAY_LABELS[s.id] || s.name}</span>
           </button>`
           )
           .join('')}
@@ -329,60 +329,92 @@ export function buildPovHomeShell(handlers) {
     <!-- Layer Pannelli: tutte le card sono riducibili/riapribili a piacimento -->
     <main class="dpb-stage-layer" id="dpbStageLayer">
 
-      <!-- STEP 01 · STUDIO -->
-      <section class="dpb-panel dpb-panel-pov is-active" data-chapter-idx="0">
-        <div class="dpb-pov-card">
+      <!-- MODULO 1 · INTRO -->
+      <section class="dpb-panel dpb-panel-pov dpb-panel-intro is-active" data-chapter-idx="0">
+        <div class="dpb-pov-card dpb-pov-card-intro">
           <div class="dpb-card-topbar">
             <div class="dpb-topbar-left">
-              <span class="dpb-badge" data-i18n="method_1_title">STUDIO</span>
+              <span class="dpb-badge" data-i18n="method_0_title">Intro</span>
             </div>
             ${renderCollapseBtn()}
           </div>
           <div class="dpb-card-body">
             <div class="dpb-card-body-inner">
-              <p class="dpb-pov-desc" data-i18n="method_1_text">Leggiamo le correnti prima di entrare in acqua. Analizziamo il mercato, identifichiamo i cluster di acquisto ad alta resa e definiamo un posizionamento inattaccabile.</p>
+              <h1 class="dpb-title-md dpb-intro-title" data-i18n="intro_title">Nel business, come nel surf, <span class="cy">non si improvvisa.</span></h1>
+              <p class="dpb-intro-lead" data-i18n="intro_subtitle">Da oltre 15 anni lavoriamo sul punto in cui si decide il business, la parte bassa del funnel: lead qualificati nel B2B, vendite nel B2C.</p>
+              <div class="dpb-intro-copy">
+                <p class="dpb-pov-desc" data-i18n="intro_p1">Nel surf non basta buttarsi in acqua, bisogna conoscere il mare, essere pronti e capire quando arriva l'onda giusta.</p>
+                <p class="dpb-pov-desc" data-i18n="intro_p2">Nel business funziona allo stesso modo, sei preso dalla gestione quotidiana e trovare il tempo per analizzare cosa non va è difficile. Per questo ci siamo noi: lavoriamo sui dati per ottimizzare i costi e le performance, miglioriamo un passo alla volta, senza sprecare tempo, budget ed energie.</p>
+              </div>
               <div class="dpb-pov-footer">
-                <button type="button" class="dpb-btn dpb-btn-primary" data-jump-chapter="1" data-b-i18n="b_forward">Avanti →</button>
+                <button type="button" class="dpb-btn dpb-btn-primary" data-jump-chapter="1" data-i18n="intro_cta">Il nostro metodo →</button>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- STEP 02 · PREPARAZIONE -->
-      <section class="dpb-panel dpb-panel-pov" data-chapter-idx="1">
+      <!-- MODULO 2 · STEP 01 · STUDIO -->
+      <section class="dpb-panel dpb-panel-pov dpb-panel-studio" data-chapter-idx="1">
         <div class="dpb-pov-card">
           <div class="dpb-card-topbar">
             <div class="dpb-topbar-left">
-              <span class="dpb-badge" data-i18n="method_2_title">PREPARAZIONE</span>
+              <span class="dpb-badge"><span class="dpb-badge-num">01 ·</span> <span data-i18n="method_1_title">STUDIO</span></span>
+              <span class="dpb-method-kicker" data-i18n="method_eyebrow">Il nostro metodo</span>
             </div>
             ${renderCollapseBtn()}
           </div>
           <div class="dpb-card-body">
             <div class="dpb-card-body-inner">
-              <p class="dpb-pov-desc" data-i18n="method_2_text">Costruiamo l'infrastruttura tecnologica. Integriamo CRM, marketing automation e sistemi di tracciamento affinché nessun dato e nessuna opportunità vengano dispersi.</p>
+              <h2 class="dpb-pov-hook" data-i18n="method_1_hook">Leggiamo il mare prima di entrare in acqua.</h2>
+              <p class="dpb-pov-desc" data-i18n="method_1_text">Analizziamo il mercato, capiamo cosa spinge davvero i tuoi clienti a comprare e costruiamo un posizionamento chiaro, difficile da copiare.</p>
               <div class="dpb-pov-footer">
-                <button type="button" class="dpb-btn dpb-btn-primary" data-jump-chapter="2" data-b-i18n="b_enter_water">🌊 Entra in Acqua</button>
+                <button type="button" class="dpb-btn dpb-btn-primary" data-jump-chapter="2" data-b-i18n="b_forward">Avanti →</button>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- STEP 03 · AZIONE -->
-      <section class="dpb-panel dpb-panel-pov dpb-panel-action" data-chapter-idx="2">
+      <!-- MODULO 2 · STEP 02 · PREPARAZIONE -->
+      <section class="dpb-panel dpb-panel-pov dpb-panel-prep" data-chapter-idx="2">
         <div class="dpb-pov-card">
           <div class="dpb-card-topbar">
             <div class="dpb-topbar-left">
-              <span class="dpb-badge" data-i18n="method_3_title">AZIONE</span>
+              <span class="dpb-badge"><span class="dpb-badge-num">02 ·</span> <span data-i18n="method_2_title">PREPARAZIONE</span></span>
+              <span class="dpb-method-kicker" data-i18n="method_eyebrow">Il nostro metodo</span>
             </div>
             ${renderCollapseBtn()}
           </div>
           <div class="dpb-card-body">
             <div class="dpb-card-body-inner">
-              <p class="dpb-pov-desc" data-i18n="method_3_text">Cavalchiamo l'onda. Attiviamo strategie di acquisizione mirate e ottimizziamo i tassi di conversione in modo continuo, con un focus ossessivo sull'esecuzione.</p>
+              <h2 class="dpb-pov-hook" data-i18n="method_2_hook">Ci prepariamo su come muoverci in acqua.</h2>
+              <p class="dpb-pov-desc" data-i18n="method_2_text">Colleghiamo CRM, marketing automation e strumenti di tracciamento. Ogni contatto viene registrato, ogni opportunità viene seguita. Nessun dato va perso.</p>
               <div class="dpb-pov-footer">
-                <button type="button" class="dpb-btn dpb-btn-primary" data-jump-chapter="3" data-b-i18n="b_surf_btn">Servizi</button>
+                <button type="button" class="dpb-btn dpb-btn-primary" data-jump-chapter="3" data-b-i18n="b_enter_water">🌊 Entra in Acqua</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODULO 2 · STEP 03 · AZIONE -->
+      <section class="dpb-panel dpb-panel-pov dpb-panel-action" data-chapter-idx="3">
+        <div class="dpb-pov-card">
+          <div class="dpb-card-topbar">
+            <div class="dpb-topbar-left">
+              <span class="dpb-badge"><span class="dpb-badge-num">03 ·</span> <span data-i18n="method_3_title">AZIONE</span></span>
+              <span class="dpb-method-kicker" data-i18n="method_eyebrow">Il nostro metodo</span>
+            </div>
+            ${renderCollapseBtn()}
+          </div>
+          <div class="dpb-card-body">
+            <div class="dpb-card-body-inner">
+              <h2 class="dpb-pov-hook" data-i18n="method_3_hook">Cavalchiamo l’onda giusta.</h2>
+              <p class="dpb-pov-desc" data-i18n="method_3_text">Lanciamo campagne mirate per portarti i contatti giusti. Il ciclo è testare, misurare e migliorare in continuazione. Sono i dati a parlare e portare risultati.</p>
+              <div class="dpb-pov-footer dpb-pov-footer-dual">
+                <button type="button" class="dpb-btn dpb-btn-primary" data-peak-target="07-peak" data-jump-chapter="9" data-i18n="method_cta">Parliamo della tua prossima onda →</button>
+                <button type="button" class="dpb-btn dpb-btn-ghost" data-jump-chapter="4" data-b-i18n="b_surf_btn">Servizi →</button>
               </div>
             </div>
           </div>
@@ -390,7 +422,7 @@ export function buildPovHomeShell(handlers) {
       </section>
 
       <!-- 04 · STRATEGY & DNA -->
-      <section class="dpb-panel dpb-side-right" data-chapter-idx="3">
+      <section class="dpb-panel dpb-side-right" data-chapter-idx="4">
         <div class="dpb-card">
           <div class="dpb-card-topbar">
             <div class="dpb-topbar-left">
@@ -405,7 +437,7 @@ export function buildPovHomeShell(handlers) {
               <p class="dpb-desc" data-i18n="s5_desc">La strategia digitale che unisce tutti i canali e le automazioni in un sistema di crescita coerente e misurabile. Definiamo le metriche da scalare e l'architettura dei canali.</p>
               <div class="dpb-actions">
                 <a href="pages/strategia-marketing.html" class="dpb-btn dpb-btn-primary" data-i18n="s_discover">Scopri il servizio <span>→</span></a>
-                <button type="button" class="dpb-btn dpb-btn-ghost" data-jump-chapter="4" data-b-i18n="b_next_bay">Avanti →</button>
+                <button type="button" class="dpb-btn dpb-btn-ghost" data-jump-chapter="5" data-b-i18n="b_next_bay">Avanti →</button>
               </div>
             </div>
           </div>
@@ -413,7 +445,7 @@ export function buildPovHomeShell(handlers) {
       </section>
 
       <!-- 05 · LEAD GEN B2B -->
-      <section class="dpb-panel dpb-side-left" data-chapter-idx="4">
+      <section class="dpb-panel dpb-side-left" data-chapter-idx="5">
         <div class="dpb-card">
           <div class="dpb-card-topbar">
             <div class="dpb-topbar-left">
@@ -433,7 +465,7 @@ export function buildPovHomeShell(handlers) {
               </div>
               <div class="dpb-actions">
                 <a href="pages/lead-generation.html" class="dpb-btn dpb-btn-primary" data-i18n="s_discover">Scopri il servizio <span>→</span></a>
-                <button type="button" class="dpb-btn dpb-btn-ghost" data-jump-chapter="5" data-b-i18n="b_next_bay">Avanti →</button>
+                <button type="button" class="dpb-btn dpb-btn-ghost" data-jump-chapter="6" data-b-i18n="b_next_bay">Avanti →</button>
               </div>
             </div>
           </div>
@@ -441,7 +473,7 @@ export function buildPovHomeShell(handlers) {
       </section>
 
       <!-- 06 · ECOMMERCE & CRO -->
-      <section class="dpb-panel dpb-side-right" data-chapter-idx="5">
+      <section class="dpb-panel dpb-side-right" data-chapter-idx="6">
         <div class="dpb-card">
           <div class="dpb-card-topbar">
             <div class="dpb-topbar-left">
@@ -461,7 +493,7 @@ export function buildPovHomeShell(handlers) {
               </div>
               <div class="dpb-actions">
                 <a href="pages/ecommerce-cro.html" class="dpb-btn dpb-btn-primary" data-i18n="s_discover">Scopri il servizio <span>→</span></a>
-                <button type="button" class="dpb-btn dpb-btn-ghost" data-jump-chapter="6" data-b-i18n="b_next_bay">Avanti →</button>
+                <button type="button" class="dpb-btn dpb-btn-ghost" data-jump-chapter="7" data-b-i18n="b_next_bay">Avanti →</button>
               </div>
             </div>
           </div>
@@ -469,7 +501,7 @@ export function buildPovHomeShell(handlers) {
       </section>
 
       <!-- 07 · AGENTIC AI -->
-      <section class="dpb-panel dpb-side-left" data-chapter-idx="6">
+      <section class="dpb-panel dpb-side-left" data-chapter-idx="7">
         <div class="dpb-card">
           <div class="dpb-card-topbar">
             <div class="dpb-topbar-left">
@@ -489,7 +521,7 @@ export function buildPovHomeShell(handlers) {
               </div>
               <div class="dpb-actions">
                 <a href="pages/agentic-ai.html" class="dpb-btn dpb-btn-primary" data-i18n="s_discover">Scopri il servizio <span>→</span></a>
-                <button type="button" class="dpb-btn dpb-btn-ghost" data-jump-chapter="7" data-b-i18n="b_next_bay">Avanti →</button>
+                <button type="button" class="dpb-btn dpb-btn-ghost" data-jump-chapter="8" data-b-i18n="b_next_bay">Avanti →</button>
               </div>
             </div>
           </div>
@@ -497,7 +529,7 @@ export function buildPovHomeShell(handlers) {
       </section>
 
       <!-- 08 · AUTOMATION & WEB -->
-      <section class="dpb-panel dpb-side-right" data-chapter-idx="7">
+      <section class="dpb-panel dpb-side-right" data-chapter-idx="8">
         <div class="dpb-card">
           <div class="dpb-card-topbar">
             <div class="dpb-topbar-left">
@@ -521,7 +553,7 @@ export function buildPovHomeShell(handlers) {
                 </div>
               </div>
               <div class="dpb-actions">
-                <button type="button" class="dpb-btn dpb-btn-primary" id="dpbAutomationPeakBtn" data-peak-target="07-peak" data-jump-chapter="8">THE PEAK →</button>
+                <button type="button" class="dpb-btn dpb-btn-primary" id="dpbAutomationPeakBtn" data-peak-target="07-peak" data-jump-chapter="9">THE PEAK →</button>
               </div>
             </div>
           </div>
@@ -529,7 +561,7 @@ export function buildPovHomeShell(handlers) {
       </section>
 
       <!-- 09 · THE PEAK (CONTATTI FINALI) -->
-      <section class="dpb-panel dpb-panel-peak" data-chapter-idx="8">
+      <section class="dpb-panel dpb-panel-peak" data-chapter-idx="9">
         <div class="dpb-card dpb-card-peak">
           <div class="dpb-card-topbar">
             <div class="dpb-topbar-left">

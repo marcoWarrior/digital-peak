@@ -20,56 +20,69 @@ export const COASTAL_ISLANDS = [
   { idx: 6, id: 'the-peak', landmarkPos: [10, 0, -522], islandRadius: 24.5, route: [2.5, 0, -482] }
 ];
 
-// I 9 capitoli sequenziali (0..1 nello Stage 'diorama', 2..8 nello Stage 'surf')
+// I 10 capitoli sequenziali (0..2 nello Stage 'diorama', 3..9 nello Stage 'surf')
 export const POV_CHAPTERS = [
   {
     idx: 0,
+    id: 'step-intro',
+    code: '',
+    name: 'INTRO',
+    kind: 'step',
+    stage: 'diorama',
+    stepNum: 0,
+    t: 0,
+    landmarkIdx: 0,
+    eyePos: [0.65, 3.62, -1.65],
+    lookAt: [-0.8, 2.55, -46.0]
+  },
+  {
+    idx: 1,
     id: 'step-studio',
     code: '01',
     name: 'STUDIO',
     kind: 'step',
     stage: 'diorama',
     stepNum: 1,
-    t: 0.0,
+    t: 1 / 9,
     landmarkIdx: 0,
     eyePos: [0.0, 3.46, -2.5],
     lookAt: [0.0, 2.7, -52.0]
   },
   {
-    idx: 1,
+    idx: 2,
     id: 'step-prep',
     code: '02',
     name: 'PREPARAZIONE',
     kind: 'step',
     stage: 'diorama',
     stepNum: 2,
-    t: 0.125,
+    t: 2 / 9,
     landmarkIdx: 0,
     eyePos: [-2.15, 1.62, -4.85],
     lookAt: [-3.45, 0.36, -5.85]
   },
   {
-    idx: 2,
+    idx: 3,
     id: 'step-azione',
     code: '03',
     name: 'AZIONE',
     kind: 'step',
     stage: 'surf',
     stepNum: 3,
-    t: 0.25,
+    t: 3 / 9,
     landmarkIdx: 1,
     stopZ: -25.0,
     focalPoint: [0.0, 1.85, -58.0]
   },
   {
-    idx: 3,
+    idx: 4,
     id: 'strategy',
     code: '04',
     name: 'STRATEGY & DNA',
     kind: 'bay',
     stage: 'surf',
     panelSide: 'right',
-    t: 0.375,
+    t: 4 / 9,
     landmarkIdx: 1,
     // Faro a [-28, 0, -88]: ci fermiamo 22m prima (z=-66) puntando direttamente il Faro
     stopZ: -66.0,
@@ -77,14 +90,14 @@ export const POV_CHAPTERS = [
     focalPointMobile: [-26.5, 6.2, -88.0]
   },
   {
-    idx: 4,
+    idx: 5,
     id: 'leadgen',
     code: '05',
     name: 'LEAD GEN B2B',
     kind: 'bay',
     stage: 'surf',
     panelSide: 'left',
-    t: 0.5,
+    t: 5 / 9,
     landmarkIdx: 2,
     // Porto a [28, 0, -170]: ci fermiamo 24m prima (z=-146) puntando il Porto e i pescherecci
     stopZ: -146.0,
@@ -92,14 +105,14 @@ export const POV_CHAPTERS = [
     focalPointMobile: [24.5, 4.2, -169.0]
   },
   {
-    idx: 5,
+    idx: 6,
     id: 'ecommerce',
     code: '06',
     name: 'ECOMMERCE & CRO',
     kind: 'bay',
     stage: 'surf',
     panelSide: 'right',
-    t: 0.625,
+    t: 6 / 9,
     landmarkIdx: 3,
     // Mercato & Carrello a [-26, 0, -252]: ci fermiamo 24m prima (z=-228) puntando Carrello e Mercato
     stopZ: -228.0,
@@ -107,14 +120,14 @@ export const POV_CHAPTERS = [
     focalPointMobile: [-23.5, 3.4, -253.0]
   },
   {
-    idx: 6,
+    idx: 7,
     id: 'agentic-ai',
     code: '07',
     name: 'AGENTIC AI',
     kind: 'bay',
     stage: 'surf',
     panelSide: 'left',
-    t: 0.75,
+    t: 7 / 9,
     landmarkIdx: 4,
     // Scoglio Robot AI a [24, 0, -334]: ci fermiamo 22m prima (z=-312) inquadrando il Robot di fronte!
     stopZ: -312.0,
@@ -122,14 +135,14 @@ export const POV_CHAPTERS = [
     focalPointMobile: [23.2, 4.8, -334.0]
   },
   {
-    idx: 7,
+    idx: 8,
     id: 'automation',
     code: '08',
     name: 'AUTOMATION & WEB',
     kind: 'bay',
     stage: 'surf',
     panelSide: 'right',
-    t: 0.875,
+    t: 8 / 9,
     landmarkIdx: 5,
     // Canale & Chiuse a [-12, 0, -418]: ci fermiamo 28m prima (z=-390) puntando Chiuse e Pale
     stopZ: -390.0,
@@ -137,7 +150,7 @@ export const POV_CHAPTERS = [
     focalPointMobile: [-12.0, 4.6, -418.0]
   },
   {
-    idx: 8,
+    idx: 9,
     id: 'the-peak',
     alias: '07-peak',
     code: '09',
@@ -224,8 +237,8 @@ export class PovScrollRig {
     this.spline = spline;
     this.profile = profile;
 
-    // Calcola il surfU esatto al centimetro per ogni capitolo 'surf' (2..8)
-    for (let i = 2; i < POV_CHAPTERS.length; i++) {
+    // Calcola il surfU esatto al centimetro per ogni capitolo 'surf' (3..9)
+    for (let i = 3; i < POV_CHAPTERS.length; i++) {
       POV_CHAPTERS[i].surfU = findSplineUForZ(this.spline, POV_CHAPTERS[i].stopZ);
     }
 
@@ -247,11 +260,12 @@ export class PovScrollRig {
 
   setDioramaHeights(studioGroundY, prepGroundY) {
     if (typeof studioGroundY === 'number' && Number.isFinite(studioGroundY)) {
-      POV_CHAPTERS[0].eyePos[1] = studioGroundY + 1.68;
+      POV_CHAPTERS[0].eyePos[1] = studioGroundY + 1.82;
+      POV_CHAPTERS[1].eyePos[1] = studioGroundY + 1.68;
     }
     if (typeof prepGroundY === 'number' && Number.isFinite(prepGroundY)) {
-      POV_CHAPTERS[1].eyePos[1] = prepGroundY + 1.38;
-      POV_CHAPTERS[1].lookAt[1] = prepGroundY + 0.14;
+      POV_CHAPTERS[2].eyePos[1] = prepGroundY + 1.38;
+      POV_CHAPTERS[2].lookAt[1] = prepGroundY + 0.14;
     }
   }
 
@@ -272,8 +286,9 @@ export class PovScrollRig {
   }
 
   _sampleSurfSegment(p) {
-    const clampedP = Math.max(POV_CHAPTERS[2].t, Math.min(1, p));
-    let i0 = 2;
+    const firstSurfIdx = 3;
+    const clampedP = Math.max(POV_CHAPTERS[firstSurfIdx].t, Math.min(1, p));
+    let i0 = firstSurfIdx;
     while (i0 < POV_CHAPTERS.length - 2 && clampedP > POV_CHAPTERS[i0 + 1].t) {
       i0++;
     }
@@ -314,8 +329,8 @@ export class PovScrollRig {
     // Capitolo attivo (limitato allo stage corrente)
     let bestIdx = this.targetChapterIdx;
     let bestDist = Infinity;
-    const startIdx = worldStage === 'diorama' ? 0 : 2;
-    const endIdx = worldStage === 'diorama' ? 1 : POV_CHAPTERS.length - 1;
+    const startIdx = worldStage === 'diorama' ? 0 : 3;
+    const endIdx = worldStage === 'diorama' ? 2 : POV_CHAPTERS.length - 1;
     for (let i = startIdx; i <= endIdx; i++) {
       const d = Math.abs(p - POV_CHAPTERS[i].t);
       if (d < bestDist) {
@@ -327,20 +342,40 @@ export class PovScrollRig {
 
     const c0 = POV_CHAPTERS[0];
     const c1 = POV_CHAPTERS[1];
+    const c2 = POV_CHAPTERS[2];
 
     if (worldStage === 'diorama') {
-      // Movimento tra 01 Studio (terrazza vista mare) e 02 Preparazione (battigia tavola)
-      const s = smoothstep(c0.t, c1.t, Math.min(c1.t, p));
-      this._eyePos.set(
-        c0.eyePos[0] + (c1.eyePos[0] - c0.eyePos[0]) * s,
-        c0.eyePos[1] + (c1.eyePos[1] - c0.eyePos[1]) * s,
-        c0.eyePos[2] + (c1.eyePos[2] - c0.eyePos[2]) * s
-      );
-      this._lookTarget.set(
-        c0.lookAt[0] + (c1.lookAt[0] - c0.lookAt[0]) * s,
-        c0.lookAt[1] + (c1.lookAt[1] - c0.lookAt[1]) * s,
-        c0.lookAt[2] + (c1.lookAt[2] - c0.lookAt[2]) * s
-      );
+      // Movimento fluido in Baia: 00 Intro -> 01 Studio (terrazza) -> 02 Preparazione (battigia tavola)
+      let prepBlend = 0;
+      let studioBlend = 0;
+      if (p <= c1.t) {
+        const s01 = smoothstep(c0.t, c1.t, p);
+        this._eyePos.set(
+          c0.eyePos[0] + (c1.eyePos[0] - c0.eyePos[0]) * s01,
+          c0.eyePos[1] + (c1.eyePos[1] - c0.eyePos[1]) * s01,
+          c0.eyePos[2] + (c1.eyePos[2] - c0.eyePos[2]) * s01
+        );
+        this._lookTarget.set(
+          c0.lookAt[0] + (c1.lookAt[0] - c0.lookAt[0]) * s01,
+          c0.lookAt[1] + (c1.lookAt[1] - c0.lookAt[1]) * s01,
+          c0.lookAt[2] + (c1.lookAt[2] - c0.lookAt[2]) * s01
+        );
+        studioBlend = s01;
+      } else {
+        const s12 = smoothstep(c1.t, c2.t, Math.min(c2.t, p));
+        this._eyePos.set(
+          c1.eyePos[0] + (c2.eyePos[0] - c1.eyePos[0]) * s12,
+          c1.eyePos[1] + (c2.eyePos[1] - c1.eyePos[1]) * s12,
+          c1.eyePos[2] + (c2.eyePos[2] - c1.eyePos[2]) * s12
+        );
+        this._lookTarget.set(
+          c1.lookAt[0] + (c2.lookAt[0] - c1.lookAt[0]) * s12,
+          c1.lookAt[1] + (c2.lookAt[1] - c1.lookAt[1]) * s12,
+          c1.lookAt[2] + (c2.lookAt[2] - c1.lookAt[2]) * s12
+        );
+        prepBlend = s12;
+        studioBlend = 1 - s12;
+      }
       this._surfPos.set(this._eyePos.x, 0, this._eyePos.z);
       this._surfTan.set(0, 0, -1);
 
@@ -350,8 +385,8 @@ export class PovScrollRig {
         activeChapterIdx: this.activeChapterIdx,
         chapter: POV_CHAPTERS[this.activeChapterIdx],
         inWaterBlend: 0,
-        prepBlend: s,
-        studioBlend: 1 - s,
+        prepBlend,
+        studioBlend,
         eyePos: this._eyePos,
         lookTarget: this._lookTarget,
         boardPos: this._surfPos,
