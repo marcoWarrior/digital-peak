@@ -169,16 +169,7 @@ function getLookHintText(dict, worldStage) {
 }
 
 function renderCollapseBtn() {
-  return `
-    <button type="button" class="dpb-card-toggle" aria-expanded="true" aria-label="Riduci o riapri scheda">
-      <span class="dpb-card-toggle-txt" data-card-toggle-txt>Riduci</span>
-      <span class="dpb-card-toggle-icon" aria-hidden="true">
-        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="4 10 8 6 12 10"></polyline>
-        </svg>
-      </span>
-    </button>
-  `;
+  return '';
 }
 
 function syncCardToggleLabels(scope) {
@@ -412,9 +403,8 @@ export function buildPovHomeShell(handlers) {
             <div class="dpb-card-body-inner">
               <h2 class="dpb-pov-hook" data-i18n="method_3_hook">Cavalchiamo l’onda giusta.</h2>
               <p class="dpb-pov-desc" data-i18n="method_3_text">Lanciamo campagne mirate per portarti i contatti giusti. Il ciclo è testare, misurare e migliorare in continuazione. Sono i dati a parlare e portare risultati.</p>
-              <div class="dpb-pov-footer dpb-pov-footer-dual">
-                <button type="button" class="dpb-btn dpb-btn-primary" data-peak-target="07-peak" data-jump-chapter="9" data-i18n="method_cta">Parliamo della tua prossima onda →</button>
-                <button type="button" class="dpb-btn dpb-btn-ghost" data-jump-chapter="4" data-b-i18n="b_surf_btn">Servizi →</button>
+              <div class="dpb-pov-footer">
+                <button type="button" class="dpb-btn dpb-btn-primary" data-jump-chapter="4" data-i18n="method_cta">Parliamo della tua prossima onda →</button>
               </div>
             </div>
           </div>
@@ -436,8 +426,8 @@ export function buildPovHomeShell(handlers) {
               <h2 class="dpb-title-md" data-i18n="about_title">Da oltre 15 anni lavoriamo nel <span class="cy">B2B</span></h2>
               <p class="dpb-desc" data-i18n="s5_desc">La strategia digitale che unisce tutti i canali e le automazioni in un sistema di crescita coerente e misurabile. Definiamo le metriche da scalare e l'architettura dei canali.</p>
               <div class="dpb-actions">
-                <a href="pages/strategia-marketing.html" class="dpb-btn dpb-btn-primary" data-i18n="s_discover">Scopri il servizio <span>→</span></a>
-                <button type="button" class="dpb-btn dpb-btn-ghost" data-jump-chapter="5" data-b-i18n="b_next_bay">Avanti →</button>
+                <a href="pages/strategia-marketing.html" class="dpb-btn dpb-btn-ghost" data-i18n="s_discover">Scopri il servizio <span>→</span></a>
+                <button type="button" class="dpb-btn dpb-btn-primary" data-jump-chapter="5" data-b-i18n="b_next_bay">Avanti →</button>
               </div>
             </div>
           </div>
@@ -464,8 +454,8 @@ export function buildPovHomeShell(handlers) {
                 <span>SQL Routing su CRM</span>
               </div>
               <div class="dpb-actions">
-                <a href="pages/lead-generation.html" class="dpb-btn dpb-btn-primary" data-i18n="s_discover">Scopri il servizio <span>→</span></a>
-                <button type="button" class="dpb-btn dpb-btn-ghost" data-jump-chapter="6" data-b-i18n="b_next_bay">Avanti →</button>
+                <a href="pages/lead-generation.html" class="dpb-btn dpb-btn-ghost" data-i18n="s_discover">Scopri il servizio <span>→</span></a>
+                <button type="button" class="dpb-btn dpb-btn-primary" data-jump-chapter="6" data-b-i18n="b_next_bay">Avanti →</button>
               </div>
             </div>
           </div>
@@ -492,8 +482,8 @@ export function buildPovHomeShell(handlers) {
                 <span>A/B Testing &amp; CRO</span>
               </div>
               <div class="dpb-actions">
-                <a href="pages/ecommerce-cro.html" class="dpb-btn dpb-btn-primary" data-i18n="s_discover">Scopri il servizio <span>→</span></a>
-                <button type="button" class="dpb-btn dpb-btn-ghost" data-jump-chapter="7" data-b-i18n="b_next_bay">Avanti →</button>
+                <a href="pages/ecommerce-cro.html" class="dpb-btn dpb-btn-ghost" data-i18n="s_discover">Scopri il servizio <span>→</span></a>
+                <button type="button" class="dpb-btn dpb-btn-primary" data-jump-chapter="7" data-b-i18n="b_next_bay">Avanti →</button>
               </div>
             </div>
           </div>
@@ -520,8 +510,8 @@ export function buildPovHomeShell(handlers) {
                 <span>Human-in-the-Loop</span>
               </div>
               <div class="dpb-actions">
-                <a href="pages/agentic-ai.html" class="dpb-btn dpb-btn-primary" data-i18n="s_discover">Scopri il servizio <span>→</span></a>
-                <button type="button" class="dpb-btn dpb-btn-ghost" data-jump-chapter="8" data-b-i18n="b_next_bay">Avanti →</button>
+                <a href="pages/agentic-ai.html" class="dpb-btn dpb-btn-ghost" data-i18n="s_discover">Scopri il servizio <span>→</span></a>
+                <button type="button" class="dpb-btn dpb-btn-primary" data-jump-chapter="8" data-b-i18n="b_next_bay">Avanti →</button>
               </div>
             </div>
           </div>
@@ -717,21 +707,6 @@ export function buildPovHomeShell(handlers) {
       e.stopPropagation();
       handlers.onJumpChapter(peakBtn.getAttribute('data-peak-target'));
       return;
-    }
-
-    // 1) Toggle riduzione / riapertura card (cliccando sul bottone o sull'intera topbar se ridotta!)
-    const toggleBtn = e.target.closest('.dpb-card-toggle');
-    const topbar = e.target.closest('.dpb-card-topbar');
-    if (toggleBtn || topbar) {
-      const card = (toggleBtn || topbar).closest('.dpb-pov-card, .dpb-card');
-      if (card && (toggleBtn || card.classList.contains('is-collapsed'))) {
-        card.classList.toggle('is-collapsed');
-        card.classList.remove('dpb-pulse-feedback');
-        void card.offsetWidth;
-        card.classList.add('dpb-pulse-feedback');
-        syncCardToggleLabels(card.parentNode || root);
-        return;
-      }
     }
 
     // 2) Hotspot 3D interattivi nella Baia
