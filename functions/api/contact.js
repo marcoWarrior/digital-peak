@@ -54,7 +54,8 @@ const THANKS_MESSAGES = {
     body: 'Grazie per averci scritto! Abbiamo ricevuto la tua richiesta e un nostro consulente ti contatterà al più presto per capire come possiamo aiutarti a raggiungere i tuoi obiettivi.',
     messageLabel: 'Il tuo messaggio:',
     ctaText: 'Nel frattempo, scopri i nostri servizi',
-    footer: 'Il team di Digital Peak'
+    footer: 'Il team di Digital Peak',
+    ignoreNotice: 'Hai ricevuto questa email perché il tuo indirizzo è stato inserito nel modulo di contatto di Digital Peak. Se non sei stato tu a inviare la richiesta, puoi semplicemente ignorare questo messaggio.'
   },
   en: {
     subject: 'Thank you for contacting us — Digital Peak',
@@ -62,7 +63,8 @@ const THANKS_MESSAGES = {
     body: 'Thank you for reaching out! We have received your request and one of our consultants will contact you shortly to understand how we can help you achieve your goals.',
     messageLabel: 'Your message:',
     ctaText: 'In the meantime, explore our services',
-    footer: 'The Digital Peak team'
+    footer: 'The Digital Peak team',
+    ignoreNotice: 'You received this email because your address was entered in the Digital Peak contact form. If you did not submit this request, you can safely ignore this message.'
   },
   es: {
     subject: 'Gracias por contactarnos — Digital Peak',
@@ -70,7 +72,8 @@ const THANKS_MESSAGES = {
     body: 'Gracias por escribirnos. Hemos recibido tu solicitud y uno de nuestros consultores se pondrá en contacto contigo pronto para ver cómo podemos ayudarte a alcanzar tus objetivos.',
     messageLabel: 'Tu mensaje:',
     ctaText: 'Mientras tanto, conoce nuestros servicios',
-    footer: 'El equipo de Digital Peak'
+    footer: 'El equipo de Digital Peak',
+    ignoreNotice: 'Has recibido este correo porque tu dirección fue introducida en el formulario de contacto de Digital Peak. Si no enviaste esta solicitud, puedes ignorar este mensaje.'
   }
 };
 
@@ -198,6 +201,7 @@ function buildThanksHtml(cleanData, t, siteUrl) {
         <div style="background: #edf2f7; padding: 20px 32px; text-align: center; font-size: 12px; color: #718096;">
           <p style="margin: 0;">${escapeHtml(t.footer)}</p>
           <p style="margin: 8px 0 0;">© 2026 Digital Peak — <a href="${safeSiteUrl}" style="color: #8c52ff; text-decoration: none;">${safeSiteLabel}</a></p>
+          <p style="margin: 12px 0 0; font-size: 11px; line-height: 1.5; color: #94a3b8;">${escapeHtml(t.ignoreNotice)}</p>
         </div>
       </div>
     </div>
