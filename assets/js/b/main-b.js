@@ -287,12 +287,17 @@ function bootDesignB() {
   let lastDesktopX = 0;
   let lastDesktopY = 0;
 
-  // Gesture Hint: svanisce DEFINITIVAMENTE al primo input o a qualche grado di rotazione
+  // Gesture Hint: svanisce DEFINITIVAMENTE dopo 5s, al primo input o a qualche grado di rotazione
   const gestureHintEl = document.getElementById('dpbGestureHint');
   let gestureHintDismissed = false;
+  let gestureHintTimer = window.setTimeout(() => dismissGestureHint(), 5000);
   function dismissGestureHint() {
     if (gestureHintDismissed) return;
     gestureHintDismissed = true;
+    if (gestureHintTimer) {
+      window.clearTimeout(gestureHintTimer);
+      gestureHintTimer = 0;
+    }
     if (gestureHintEl) {
       gestureHintEl.classList.add('is-dismissed');
       gestureHintEl.style.opacity = '0';
@@ -622,6 +627,10 @@ function bootDesignB() {
   activeInstance = {
     destroy() {
       running = false;
+      if (gestureHintTimer) {
+        window.clearTimeout(gestureHintTimer);
+        gestureHintTimer = 0;
+      }
       soundscape.suspend();
       if (rafId) window.cancelAnimationFrame(rafId);
       document.removeEventListener('visibilitychange', onVisibilityChange);
