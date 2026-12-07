@@ -174,16 +174,19 @@ if (contactForm) {
 
     const feedbackI18n = {
       it: {
+        privacyRequired: '⚠ Per inviare la richiesta è necessario accettare la Privacy Policy.',
         sending: 'Invio in corso...',
         success: '✓ Grazie! La tua richiesta è stata inviata con successo. Ti risponderemo al più presto.',
         error: '⚠ Si è verificato un errore durante l\'invio. Puoi contattarci direttamente a: marco.guerriero1994@gmail.com'
       },
       en: {
+        privacyRequired: '⚠ Please accept the Privacy Policy before submitting your request.',
         sending: 'Sending...',
         success: '✓ Thank you! Your request has been sent successfully. We will get back to you shortly.',
         error: '⚠ An error occurred during submission. You can reach out directly to: marco.guerriero1994@gmail.com'
       },
       es: {
+        privacyRequired: '⚠ Para enviar la solicitud es necesario aceptar la Política de Privacidad.',
         sending: 'Enviando...',
         success: '✓ ¡Gracias! Tu solicitud ha sido enviada con éxito. Nos pondremos en contacto contigo pronto.',
         error: '⚠ Ocurrió un error al enviar el formulario. Puedes contactarnos directamente en: marco.guerriero1994@gmail.com'
@@ -191,6 +194,17 @@ if (contactForm) {
     };
 
     const currentFeedback = feedbackI18n[lang] || feedbackI18n.it;
+
+    const privacyCheckbox = contactForm.querySelector('#dp-privacy');
+    if (privacyCheckbox && !privacyCheckbox.checked) {
+      if (formFeedback) {
+        formFeedback.textContent = currentFeedback.privacyRequired;
+        formFeedback.className = 'form-feedback error';
+        formFeedback.style.display = 'flex';
+      }
+      privacyCheckbox.focus();
+      return;
+    }
 
     btn.textContent = currentFeedback.sending;
     btn.disabled = true;
@@ -203,6 +217,8 @@ if (contactForm) {
     const data = Object.fromEntries(new FormData(contactForm).entries());
     data.lang = lang;
     data.page_url = window.location.href;
+    data.privacy_accepted = privacyCheckbox ? Boolean(privacyCheckbox.checked) : true;
+    data.privacy_policy_version = '2026-01';
 
     try {
       const response = await fetch('/api/contact', {

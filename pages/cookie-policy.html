@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="../assets/js/design-boot.js"></script>
+<title data-i18n="p_cookie_meta_title">Cookie Policy — Digital Peak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/design-b.css">
+<link rel="icon" type="image/x-icon" href="../assets/img/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../assets/img/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/img/apple-touch-icon.png">
+</head>
+<body>
+
+<div class="nav-overlay" id="navOverlay"></div>
+
+<!-- NAV -->
+<nav id="mainNav" class="site-nav">
+  <div class="nav-inner">
+    <a href="../index.html" class="nav-logo" aria-label="Digital Peak Home">
+      <img src="../assets/img/DigitalPeak_Logo.png" alt="Digital Peak">
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="../index.html#about" data-i18n="nav_about">Chi Siamo</a></li>
+      <li><a href="servizi.html" data-i18n="nav_services">Servizi</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="../index.html#contact" class="nav-cta" data-i18n="nav_consult">Richiedi una consulenza</a>
+      <div class="lang-switcher" id="langSwitcher">
+        <button type="button" class="lang-btn active" data-lang="it">IT</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="es">ES</button>
+      </div>
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="Apri menu" aria-expanded="false" aria-controls="navLinks">
+        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="svc-hero legal-hero">
+  <div class="container">
+    <nav class="svc-breadcrumb" aria-label="Breadcrumb">
+      <a href="../index.html" data-i18n="breadcrumb_home">Home</a>
+      <span class="bc-sep" aria-hidden="true">/</span>
+      <span class="bc-current" data-i18n="footer_cookie">Cookie Policy</span>
+    </nav>
+    <div class="svc-eyebrow" data-i18n="p_cookie_eyebrow">ePrivacy · Cookie e Storage Tecnico</div>
+    <h1 class="svc-title" data-i18n="p_cookie_title">COOKIE <span>POLICY</span></h1>
+    <p class="svc-subtitle" data-i18n="p_cookie_subtitle">Informazioni trasparenti su cookie, archiviazione locale (localStorage/sessionStorage), risorse di terze parti e gestione delle preferenze.</p>
+    <div class="legal-hero-actions">
+      <button type="button" class="dpb-btn dpb-btn-primary legal-manage-btn" data-cookie-prefs data-i18n="p_cookie_manage_btn">Gestisci preferenze cookie</button>
+    </div>
+  </div>
+</header>
+
+<!-- CONTENUTO LEGALE MULTILINGUA -->
+<section class="legal-section">
+  <div class="container legal-container">
+
+    <!-- ITALIANO -->
+    <article class="legal-card" data-legal-lang="it">
+      <div class="legal-alert" role="note">
+        <strong>Avviso pre-produzione:</strong> Prima del lancio in produzione, sostituire tutti i segnaposto evidenziati con i dati legali del Titolare, sostituire eventuali asset remoti di terze parti (es. immagini Unsplash) con file locali e aggiornare la tabella sottostante se vengono attivati analytics o pixel pubblicitari.
+      </div>
+
+      <div class="legal-meta">
+        <span>Versione: <strong>2026-01</strong></span>
+        <span>Ultimo aggiornamento: <strong>Dicembre 2026</strong></span>
+      </div>
+
+      <h2>1. Cosa sono i Cookie e lo Storage Locale</h2>
+      <p>I cookie sono piccoli file di testo salvati dal browser durante la navigazione. Tecnologie analoghe, come <code>localStorage</code> e <code>sessionStorage</code>, consentono al sito di memorizzare sul dispositivo dell'utente impostazioni tecniche (ad esempio la lingua scelta o le preferenze grafiche) senza trasmetterle a terzi per scopi pubblicitari.</p>
+
+      <h2>2. Strumenti Tecnici Attualmente Utilizzati</h2>
+      <p>Il sito utilizza attualmente <strong>esclusivamente storage tecnico necessario</strong> al corretto funzionamento dell'interfaccia e alla memorizzazione delle preferenze espresse dall'utente:</p>
+      <div class="legal-table-wrap">
+        <table class="legal-table">
+          <thead>
+            <tr>
+              <th>Chiave</th>
+              <th>Tecnologia</th>
+              <th>Finalità</th>
+              <th>Durata</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>dp_lang</code></td>
+              <td>localStorage</td>
+              <td>Memorizza la lingua selezionata dall'utente (<code>it</code>, <code>en</code>, <code>es</code>).</td>
+              <td>Persistente (fino a cancellazione)</td>
+            </tr>
+            <tr>
+              <td><code>dp_design</code></td>
+              <td>localStorage / sessionStorage</td>
+              <td>Mantiene la variante grafica attiva durante la navigazione tra le pagine.</td>
+              <td>Sessione / Persistente</td>
+            </tr>
+            <tr>
+              <td><code>dp_b_waves</code></td>
+              <td>localStorage</td>
+              <td>Ricorda la preferenza dell'utente sul movimento delle onde nella scena 3D (accessibilità).</td>
+              <td>Persistente (fino a cancellazione)</td>
+            </tr>
+            <tr>
+              <td><code>dp_cookie_prefs</code></td>
+              <td>localStorage</td>
+              <td>Registra le scelte di consenso espresse nel banner o nel pannello Preferenze Cookie.</td>
+              <td>Persistente (fino a modifica/reset)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>3. Risorse di Terze Parti Caricate dalle Pagine</h2>
+      <p>Per il rendering tipografico e grafico, il sito carica alcune risorse esterne direttamente dal browser dell'utente:</p>
+      <ul>
+        <li><strong>Google Fonts</strong> (<code>fonts.googleapis.com</code> / <code>fonts.gstatic.com</code>) — fornitura dei font tipografici <em>Inter</em>, <em>Space Grotesk</em> e <em>JetBrains Mono</em>.</li>
+        <li><strong>Unsplash</strong> (<code>images.unsplash.com</code>) — caricamento di immagini editoriali nelle schede servizio e nel fallback statico.</li>
+      </ul>
+      <p>La richiesta tecnica di tali file comporta inevitabilmente la trasmissione dell'indirizzo IP e di alcuni header del browser verso i server dei rispettivi fornitori.</p>
+
+      <h2>4. Cookie Analitici e di Marketing (Non Attivi)</h2>
+      <p>Al momento <strong>non è attivo alcuno strumento di statistica di terze parti o di profilazione/advertising</strong> (es. Google Analytics, Google Ads, LinkedIn Insight Tag o Meta Pixel). Qualora vengano introdotti in futuro, tali script saranno bloccati in via preventiva e caricati <strong>esclusivamente previo consenso esplicito</strong> espresso tramite il banner o il pannello <button type="button" class="legal-inline-btn" data-cookie-prefs>Preferenze Cookie</button>.</p>
+
+      <h2>5. Come Gestire o Revocare le Preferenze</h2>
+      <p>Puoi aggiornare o revocare le tue scelte in qualsiasi momento cliccando su <strong>"Gestisci preferenze cookie"</strong> in cima a questa pagina o su <strong>"Preferenze Cookie"</strong> nel footer. Puoi inoltre cancellare o bloccare cookie e storage locale direttamente dalle impostazioni del tuo browser (Chrome, Firefox, Safari, Microsoft Edge).</p>
+
+      <h2>6. Titolare del Trattamento</h2>
+      <ul>
+        <li><strong>Titolare:</strong> <span class="legal-placeholder">[RAGIONE SOCIALE]</span> — P.IVA: <span class="legal-placeholder">[PARTITA IVA]</span></li>
+        <li><strong>Sede Legale:</strong> <span class="legal-placeholder">[SEDE LEGALE COMPLETA]</span></li>
+        <li><strong>Contatto Privacy / PEC:</strong> <span class="legal-placeholder">[EMAIL PRIVACY / PEC]</span> (provvisorio: <a href="mailto:marco.guerriero1994@gmail.com">marco.guerriero1994@gmail.com</a>)</li>
+      </ul>
+      <p>Per maggiori dettagli sul trattamento dei dati personali consulta la <a href="privacy-policy.html">Privacy Policy</a>.</p>
+    </article>
+
+    <!-- ENGLISH -->
+    <article class="legal-card" data-legal-lang="en" hidden>
+      <div class="legal-alert" role="note">
+        <strong>Pre-production notice:</strong> Before launching to production, replace all highlighted placeholders with the Data Controller's legal details, consider replacing external third-party image URLs (e.g. Unsplash) with local assets, and update the table below if analytics or advertising pixels are enabled.
+      </div>
+
+      <div class="legal-meta">
+        <span>Version: <strong>2026-01</strong></span>
+        <span>Last updated: <strong>December 2026</strong></span>
+      </div>
+
+      <h2>1. What Cookies and Local Storage Are</h2>
+      <p>Cookies are small text files stored by your browser while visiting a website. Similar browser technologies, such as <code>localStorage</code> and <code>sessionStorage</code>, allow the site to save essential technical settings (such as your language choice or accessibility preferences) without transmitting them to third parties for advertising purposes.</p>
+
+      <h2>2. Technical Storage Currently Used</h2>
+      <p>This website currently relies <strong>solely on strictly necessary technical storage</strong> required for interface operation and remembering your stated preferences:</p>
+      <div class="legal-table-wrap">
+        <table class="legal-table">
+          <thead>
+            <tr>
+              <th>Key</th>
+              <th>Technology</th>
+              <th>Purpose</th>
+              <th>Duration</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>dp_lang</code></td>
+              <td>localStorage</td>
+              <td>Stores the language chosen by the user (<code>it</code>, <code>en</code>, <code>es</code>).</td>
+              <td>Persistent (until cleared)</td>
+            </tr>
+            <tr>
+              <td><code>dp_design</code></td>
+              <td>localStorage / sessionStorage</td>
+              <td>Preserves the active UI design variant across page navigation.</td>
+              <td>Session / Persistent</td>
+            </tr>
+            <tr>
+              <td><code>dp_b_waves</code></td>
+              <td>localStorage</td>
+              <td>Remembers the user's preference for 3D wave motion (accessibility).</td>
+              <td>Persistent (until cleared)</td>
+            </tr>
+            <tr>
+              <td><code>dp_cookie_prefs</code></td>
+              <td>localStorage</td>
+              <td>Stores the consent preferences chosen via the banner or Cookie Preferences modal.</td>
+              <td>Persistent (until updated/reset)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>3. Third-Party Resources Loaded by Pages</h2>
+      <p>For typography and editorial visuals, pages currently load certain external assets directly from the visitor's browser:</p>
+      <ul>
+        <li><strong>Google Fonts</strong> (<code>fonts.googleapis.com</code> / <code>fonts.gstatic.com</code>) — serves the <em>Inter</em>, <em>Space Grotesk</em>, and <em>JetBrains Mono</em> fonts.</li>
+        <li><strong>Unsplash</strong> (<code>images.unsplash.com</code>) — serves editorial photography on service cards and static fallbacks.</li>
+      </ul>
+      <p>Requesting these files technically involves transmitting the visitor's IP address and standard browser headers to the respective providers.</p>
+
+      <h2>4. Analytics and Marketing Cookies (Currently Inactive)</h2>
+      <p>No third-party analytics or advertising/profiling trackers (such as Google Analytics, Google Ads, LinkedIn Insight Tag, or Meta Pixel) are currently active on this site. Should they be introduced in the future, they will remain blocked by default and loaded <strong>only after explicit opt-in consent</strong> via our <button type="button" class="legal-inline-btn" data-cookie-prefs>Cookie Preferences</button> panel.</p>
+
+      <h2>5. How to Manage or Withdraw Consent</h2>
+      <p>You can review or withdraw your choices at any time by clicking <strong>"Manage cookie preferences"</strong> at the top of this page or <strong>"Cookie Preferences"</strong> in the footer. You may also clear or block cookies and local storage through your browser settings (Chrome, Firefox, Safari, Microsoft Edge).</p>
+
+      <h2>6. Data Controller</h2>
+      <ul>
+        <li><strong>Controller:</strong> <span class="legal-placeholder">[RAGIONE SOCIALE]</span> — VAT ID: <span class="legal-placeholder">[PARTITA IVA]</span></li>
+        <li><strong>Registered Office:</strong> <span class="legal-placeholder">[SEDE LEGALE COMPLETA]</span></li>
+        <li><strong>Privacy Contact / PEC:</strong> <span class="legal-placeholder">[EMAIL PRIVACY / PEC]</span> (provisional: <a href="mailto:marco.guerriero1994@gmail.com">marco.guerriero1994@gmail.com</a>)</li>
+      </ul>
+      <p>For full details on how personal data is processed, please read our <a href="privacy-policy.html">Privacy Policy</a>.</p>
+    </article>
+
+    <!-- ESPAÑOL -->
+    <article class="legal-card" data-legal-lang="es" hidden>
+      <div class="legal-alert" role="note">
+        <strong>Aviso de preproducción:</strong> Antes del lanzamiento definitivo a producción, sustituye todos los marcadores resaltados por los datos legales del Responsable, considera sustituir las imágenes externas de terceros (p. ej. Unsplash) por recursos locales y actualiza la tabla inferior si activas analítica o píxeles publicitarios.
+      </div>
+
+      <div class="legal-meta">
+        <span>Versión: <strong>2026-01</strong></span>
+        <span>Última actualización: <strong>Diciembre de 2026</strong></span>
+      </div>
+
+      <h2>1. Qué son las Cookies y el Almacenamiento Local</h2>
+      <p>Las cookies son pequeños archivos de texto que el navegador guarda durante la visita a un sitio web. Tecnologías equivalentes, como <code>localStorage</code> y <code>sessionStorage</code>, permiten recordar ajustes técnicos (como el idioma elegido o preferencias de accesibilidad) sin cederlos a terceros con fines publicitarios.</p>
+
+      <h2>2. Almacenamiento Técnico Utilizado Actualmente</h2>
+      <p>Actualmente este sitio utiliza <strong>exclusivamente almacenamiento técnico necesario</strong> para el correcto funcionamiento de la interfaz y para recordar las elecciones del usuario:</p>
+      <div class="legal-table-wrap">
+        <table class="legal-table">
+          <thead>
+            <tr>
+              <th>Clave</th>
+              <th>Tecnología</th>
+              <th>Finalidad</th>
+              <th>Duración</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>dp_lang</code></td>
+              <td>localStorage</td>
+              <td>Guarda el idioma seleccionado por el usuario (<code>it</code>, <code>en</code>, <code>es</code>).</td>
+              <td>Persistente (hasta borrado)</td>
+            </tr>
+            <tr>
+              <td><code>dp_design</code></td>
+              <td>localStorage / sessionStorage</td>
+              <td>Mantiene la variante visual activa durante la navegación entre páginas.</td>
+              <td>Sesión / Persistente</td>
+            </tr>
+            <tr>
+              <td><code>dp_b_waves</code></td>
+              <td>localStorage</td>
+              <td>Recuerda la preferencia del usuario sobre el movimiento de las olas 3D (accesibilidad).</td>
+              <td>Persistente (hasta borrado)</td>
+            </tr>
+            <tr>
+              <td><code>dp_cookie_prefs</code></td>
+              <td>localStorage</td>
+              <td>Registra las preferencias de consentimiento seleccionadas en el banner o panel de cookies.</td>
+              <td>Persistente (hasta modificación/borrado)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>3. Recursos de Terceros Cargados por las Páginas</h2>
+      <p>Para el renderizado tipográfico y visual, las páginas cargan actualmente algunos recursos externos desde el navegador:</p>
+      <ul>
+        <li><strong>Google Fonts</strong> (<code>fonts.googleapis.com</code> / <code>fonts.gstatic.com</code>) — suministro de las tipografías <em>Inter</em>, <em>Space Grotesk</em> y <em>JetBrains Mono</em>.</li>
+        <li><strong>Unsplash</strong> (<code>images.unsplash.com</code>) — carga de fotografías editoriales en las tarjetas de servicios y en el fallback estático.</li>
+      </ul>
+      <p>La solicitud técnica de estos archivos conlleva la transmisión de la dirección IP y cabeceras estándar del navegador a los respectivos proveedores.</p>
+
+      <h2>4. Cookies Analíticas y de Marketing (Inactivas)</h2>
+      <p>En este momento <strong>no hay ninguna herramienta de analítica de terceros ni de perfilado publicitario activa</strong> (p. ej. Google Analytics, Google Ads, LinkedIn Insight Tag o Meta Pixel). Si se incorporan en el futuro, permanecerán bloqueadas por defecto y se cargarán <strong>únicamente previo consentimiento explícito</strong> mediante el panel <button type="button" class="legal-inline-btn" data-cookie-prefs>Preferencias de Cookies</button>.</p>
+
+      <h2>5. Cómo Gestionar o Revocar tus Preferencias</h2>
+      <p>Puedes actualizar o retirar tu consentimiento en cualquier momento haciendo clic en <strong>"Gestionar preferencias de cookies"</strong> arriba o en <strong>"Preferencias de Cookies"</strong> en el pie de página. También puedes bloquear o eliminar cookies y almacenamiento local desde la configuración de tu navegador (Chrome, Firefox, Safari, Microsoft Edge).</p>
+
+      <h2>6. Responsable del Tratamiento</h2>
+      <ul>
+        <li><strong>Responsable:</strong> <span class="legal-placeholder">[RAGIONE SOCIALE]</span> — NIF/IVA: <span class="legal-placeholder">[PARTITA IVA]</span></li>
+        <li><strong>Domicilio Social:</strong> <span class="legal-placeholder">[SEDE LEGALE COMPLETA]</span></li>
+        <li><strong>Contacto de Privacidad / PEC:</strong> <span class="legal-placeholder">[EMAIL PRIVACY / PEC]</span> (provisional: <a href="mailto:marco.guerriero1994@gmail.com">marco.guerriero1994@gmail.com</a>)</li>
+      </ul>
+      <p>Para más información sobre el tratamiento de datos personales consulta la <a href="privacy-policy.html">Política de Privacidad</a>.</p>
+    </article>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="../index.html" class="footer-logo" aria-label="Digital Peak">
+          <img src="../assets/img/DigitalPeak_Logo.png" alt="Digital Peak">
+        </a>
+        <p class="footer-tagline" data-i18n="footer_tagline">Agenzia B2B ad alto contenuto tecnologico specializzata in acquisizione, automazione, eCommerce e Agentic AI.</p>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-heading" data-i18n="footer_services">Servizi</h3>
+        <ul class="footer-list">
+          <li><a href="lead-generation.html" data-i18n="nav_s1">Lead Generation B2B</a></li>
+          <li><a href="ecommerce-cro.html" data-i18n="nav_s2">eCommerce B2B &amp; CRO</a></li>
+          <li><a href="agentic-ai.html" data-i18n="nav_s3">Agentic AI</a></li>
+          <li><a href="marketing-automation.html" data-i18n="nav_s4">Marketing Automation</a></li>
+          <li><a href="strategia-marketing.html" data-i18n="nav_s5">Marketing Strategy</a></li>
+          <li><a href="siti-web.html" data-i18n="nav_s6">Siti &amp; App Web</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-heading" data-i18n="footer_nav">Navigazione</h3>
+        <ul class="footer-list">
+          <li><a href="../index.html#about" data-i18n="nav_about">Chi Siamo</a></li>
+          <li><a href="servizi.html" data-i18n="nav_services">Servizi</a></li>
+          <li><a href="../index.html#contact" data-i18n="nav_contact">Contatti</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy" data-i18n="footer_copy">© 2026 Digital Peak. Growth Without Limits.</div>
+      <nav class="footer-legal" aria-label="Link legali">
+        <a href="privacy-policy.html" data-i18n="footer_privacy">Privacy Policy</a>
+        <a href="cookie-policy.html" data-i18n="footer_cookie">Cookie Policy</a>
+        <button type="button" class="footer-legal-btn" data-cookie-prefs data-i18n="footer_cookie_prefs">Preferenze Cookie</button>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<script defer src="../assets/vendor/gsap.min.js"></script>
+<script defer src="../assets/vendor/ScrollTrigger.min.js"></script>
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/cookie-consent.js"></script>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

@@ -201,5 +201,18 @@
   "nav_s3": "Agentic AI",
   "nav_s4": "Marketing Automation",
   "nav_s5": "Marketing Strategy",
-  "nav_s6": "Sitios & Apps Web"
+  "nav_s6": "Sitios & Apps Web",
+  "footer_privacy": "Política de Privacidad",
+  "footer_cookie": "Política de Cookies",
+  "footer_cookie_prefs": "Preferencias de Cookies",
+  "form_privacy_consent": "He leído y acepto la <a href=\"pages/privacy-policy.html\" target=\"_blank\" rel=\"noopener\">Política de Privacidad</a> para el tratamiento de mis datos personales.",
+  "p_privacy_meta_title": "Política de Privacidad — Digital Peak",
+  "p_privacy_eyebrow": "RGPD · Información sobre Tratamiento de Datos",
+  "p_privacy_title": "POLÍTICA DE <span>PRIVACIDAD</span>",
+  "p_privacy_subtitle": "Información conforme al art. 13 del Reglamento (UE) 2016/679 (RGPD) sobre la navegación y el formulario de contacto.",
+  "p_cookie_meta_title": "Política de Cookies — Digital Peak",
+  "p_cookie_eyebrow": "ePrivacy · Cookies y Almacenamiento Técnico",
+  "p_cookie_title": "POLÍTICA DE <span>COOKIES</span>",
+  "p_cookie_subtitle": "Información transparente sobre cookies, almacenamiento local (localStorage/sessionStorage), recursos de terceros y preferencias.",
+  "p_cookie_manage_btn": "Gestionar preferencias de cookies"
 }

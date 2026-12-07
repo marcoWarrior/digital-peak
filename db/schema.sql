@@ -14,7 +14,10 @@ CREATE TABLE IF NOT EXISTS leads (
     page_url TEXT,
     status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'contacted', 'qualified', 'closed', 'archived')),
     notes TEXT,
-    source TEXT NOT NULL DEFAULT 'website_contact_form'
+    source TEXT NOT NULL DEFAULT 'website_contact_form',
+    privacy_accepted INTEGER NOT NULL DEFAULT 0,
+    privacy_accepted_at TEXT,
+    privacy_policy_version TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_leads_created_at ON leads (created_at DESC);

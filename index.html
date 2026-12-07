@@ -272,6 +272,12 @@
             <label class="f-label" for="dp-message" data-i18n="form_message">Raccontaci la tua sfida (Campo Libero)</label>
             <textarea id="dp-message" class="f-input" name="message" placeholder="Di cosa hai bisogno o cosa vuoi migliorare?" required></textarea>
           </div>
+          <div class="f-group f-group-consent">
+            <label class="f-consent-label" for="dp-privacy">
+              <input type="checkbox" id="dp-privacy" class="f-checkbox" name="privacy_accepted" value="1" required>
+              <span class="f-consent-text" data-i18n="form_privacy_consent">Ho letto e accetto la <a href="pages/privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a> per il trattamento dei miei dati personali.</span>
+            </label>
+          </div>
           <button type="submit" class="btn-submit" data-i18n="form_submit">Invia Richiesta →</button>
           <div class="form-feedback" id="formFeedback" style="display: none;" role="status" aria-live="polite"></div>
         </form>
@@ -312,6 +318,11 @@
     </div>
     <div class="footer-bottom">
       <div class="footer-copy" data-i18n="footer_copy">© 2026 Digital Peak. Growth Without Limits.</div>
+      <nav class="footer-legal" aria-label="Link legali">
+        <a href="pages/privacy-policy.html" data-i18n="footer_privacy">Privacy Policy</a>
+        <a href="pages/cookie-policy.html" data-i18n="footer_cookie">Cookie Policy</a>
+        <button type="button" class="footer-legal-btn" data-cookie-prefs data-i18n="footer_cookie_prefs">Preferenze Cookie</button>
+      </nav>
     </div>
   </div>
 </footer>
@@ -321,6 +332,7 @@
 <script type="module" src="assets/js/b/main-b.js"></script>
 
 <script src="assets/js/i18n.js"></script>
+<script src="assets/js/cookie-consent.js"></script>
 <script src="assets/js/main.js"></script>
 </body>
 </html>

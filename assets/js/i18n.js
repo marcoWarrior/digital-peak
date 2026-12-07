@@ -213,7 +213,20 @@ const FALLBACK_TRANSLATIONS = {
   "nav_s3": "Agentic AI",
   "nav_s4": "Marketing Automation",
   "nav_s5": "Marketing Strategy",
-  "nav_s6": "Siti & App Web"
+  "nav_s6": "Siti & App Web",
+  "footer_privacy": "Privacy Policy",
+  "footer_cookie": "Cookie Policy",
+  "footer_cookie_prefs": "Preferenze Cookie",
+  "form_privacy_consent": "Ho letto e accetto la <a href=\"pages/privacy-policy.html\" target=\"_blank\" rel=\"noopener\">Privacy Policy</a> per il trattamento dei miei dati personali.",
+  "p_privacy_meta_title": "Privacy Policy — Digital Peak",
+  "p_privacy_eyebrow": "GDPR · Informativa sul Trattamento dei Dati",
+  "p_privacy_title": "PRIVACY <span>POLICY</span>",
+  "p_privacy_subtitle": "Informativa ai sensi dell'art. 13 del Regolamento (UE) 2016/679 (GDPR) per la navigazione sul sito e le richieste di contatto.",
+  "p_cookie_meta_title": "Cookie Policy — Digital Peak",
+  "p_cookie_eyebrow": "ePrivacy · Cookie e Storage Tecnico",
+  "p_cookie_title": "COOKIE <span>POLICY</span>",
+  "p_cookie_subtitle": "Informazioni trasparenti su cookie, archiviazione locale (localStorage/sessionStorage), risorse di terze parti e gestione delle preferenze.",
+  "p_cookie_manage_btn": "Gestisci preferenze cookie"
 },
   en: {
   "nav_about": "About Us",
@@ -418,7 +431,20 @@ const FALLBACK_TRANSLATIONS = {
   "nav_s3": "Agentic AI",
   "nav_s4": "Marketing Automation",
   "nav_s5": "Marketing Strategy",
-  "nav_s6": "Websites & Web Apps"
+  "nav_s6": "Websites & Web Apps",
+  "footer_privacy": "Privacy Policy",
+  "footer_cookie": "Cookie Policy",
+  "footer_cookie_prefs": "Cookie Preferences",
+  "form_privacy_consent": "I have read and accept the <a href=\"pages/privacy-policy.html\" target=\"_blank\" rel=\"noopener\">Privacy Policy</a> for the processing of my personal data.",
+  "p_privacy_meta_title": "Privacy Policy — Digital Peak",
+  "p_privacy_eyebrow": "GDPR · Data Processing Notice",
+  "p_privacy_title": "PRIVACY <span>POLICY</span>",
+  "p_privacy_subtitle": "Information notice pursuant to Art. 13 of Regulation (EU) 2016/679 (GDPR) for website browsing and contact inquiries.",
+  "p_cookie_meta_title": "Cookie Policy — Digital Peak",
+  "p_cookie_eyebrow": "ePrivacy · Cookies & Technical Storage",
+  "p_cookie_title": "COOKIE <span>POLICY</span>",
+  "p_cookie_subtitle": "Transparent details on cookies, local storage (localStorage/sessionStorage), third-party assets, and consent preferences.",
+  "p_cookie_manage_btn": "Manage cookie preferences"
 },
   es: {
   "nav_about": "Quiénes Somos",
@@ -623,7 +649,20 @@ const FALLBACK_TRANSLATIONS = {
   "nav_s3": "Agentic AI",
   "nav_s4": "Marketing Automation",
   "nav_s5": "Marketing Strategy",
-  "nav_s6": "Sitios & Apps Web"
+  "nav_s6": "Sitios & Apps Web",
+  "footer_privacy": "Política de Privacidad",
+  "footer_cookie": "Política de Cookies",
+  "footer_cookie_prefs": "Preferencias de Cookies",
+  "form_privacy_consent": "He leído y acepto la <a href=\"pages/privacy-policy.html\" target=\"_blank\" rel=\"noopener\">Política de Privacidad</a> para el tratamiento de mis datos personales.",
+  "p_privacy_meta_title": "Política de Privacidad — Digital Peak",
+  "p_privacy_eyebrow": "RGPD · Información sobre Tratamiento de Datos",
+  "p_privacy_title": "POLÍTICA DE <span>PRIVACIDAD</span>",
+  "p_privacy_subtitle": "Información conforme al art. 13 del Reglamento (UE) 2016/679 (RGPD) sobre la navegación y el formulario de contacto.",
+  "p_cookie_meta_title": "Política de Cookies — Digital Peak",
+  "p_cookie_eyebrow": "ePrivacy · Cookies y Almacenamiento Técnico",
+  "p_cookie_title": "POLÍTICA DE <span>COOKIES</span>",
+  "p_cookie_subtitle": "Información transparente sobre cookies, almacenamiento local (localStorage/sessionStorage), recursos de terceros y preferencias.",
+  "p_cookie_manage_btn": "Gestionar preferencias de cookies"
 }
 };
 

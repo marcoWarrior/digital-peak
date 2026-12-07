@@ -12,6 +12,14 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Headers': 'Content-Type, Accept'
 };
 
+const PRIVACY_POLICY_VERSION = '2026-01';
+
+const PRIVACY_ERRORS = {
+  it: 'È necessario accettare la Privacy Policy per inviare la richiesta.',
+  en: 'You must accept the Privacy Policy to submit your request.',
+  es: 'Es necesario aceptar la Política de Privacidad para enviar la solicitud.'
+};
+
 const THANKS_MESSAGES = {
   it: {
     subject: 'Grazie per averci contattato — Digital Peak',
@@ -108,8 +116,12 @@ function buildNotificationHtml(cleanData) {
               <td style="padding: 10px 0; border-bottom: 1px solid #edf2f7; text-transform: uppercase; color: #718096;">${safeLang}</td>
             </tr>
             <tr>
-              <td style="padding: 10px 0; font-weight: bold; color: #4a5568;">Data e ora:</td>
-              <td style="padding: 10px 0; color: #718096;">${formattedDate}</td>
+              <td style="padding: 10px 0; border-bottom: 1px solid #edf2f7; font-weight: bold; color: #4a5568;">Data e ora:</td>
+              <td style="padding: 10px 0; border-bottom: 1px solid #edf2f7; color: #718096;">${formattedDate}</td>
+            </tr>
+            <tr>
+              <td style="padding: 10px 0; font-weight: bold; color: #4a5568;">Consenso Privacy:</td>
+              <td style="padding: 10px 0; color: #0f5c63; font-weight: bold;">Accettato (${formattedDate} · v${escapeHtml(cleanData.privacy_policy_version)})</td>
             </tr>
           </table>
           <div style="background: #f8fafc; border-left: 4px solid #00e5ff; padding: 16px 20px; margin: 24px 0; border-radius: 4px;">
@@ -223,7 +235,20 @@ export async function onRequestPost(context) {
       );
     }
 
-    const { name, email, phone, message, lang = 'it', page_url = '' } = body || {};
+    const {
+      name,
+      email,
+      phone,
+      message,
+      lang = 'it',
+      page_url = '',
+      privacy_accepted,
+      privacy_policy_version
+    } = body || {};
+
+    const normalizedLang = typeof lang === 'string' && THANKS_MESSAGES[lang.trim().toLowerCase()]
+      ? lang.trim().toLowerCase()
+      : 'it';
 
     // ─── VALIDAZIONE ───
     if (!name || typeof name !== 'string' || name.trim().length < 2) {
@@ -245,10 +270,26 @@ export async function onRequestPost(context) {
       );
     }
 
-    const normalizedLang = typeof lang === 'string' && THANKS_MESSAGES[lang.trim().toLowerCase()]
-      ? lang.trim().toLowerCase()
-      : 'it';
+    const isPrivacyAccepted =
+      privacy_accepted === true ||
+      privacy_accepted === 'true' ||
+      privacy_accepted === '1' ||
+      privacy_accepted === 1 ||
+      privacy_accepted === 'on';
 
+    if (!isPrivacyAccepted) {
+      return jsonResponse(
+        { success: false, error: PRIVACY_ERRORS[normalizedLang] || PRIVACY_ERRORS.it },
+        400
+      );
+    }
+
+    const policyVersion =
+      typeof privacy_policy_version === 'string' && privacy_policy_version.trim()
+        ? privacy_policy_version.trim().slice(0, 32)
+        : PRIVACY_POLICY_VERSION;
+
+    const receivedAt = new Date().toISOString();
     const cleanData = {
       name: name.trim(),
       email: email.trim(),
@@ -256,7 +297,10 @@ export async function onRequestPost(context) {
       message: message.trim(),
       lang: normalizedLang,
       page_url: typeof page_url === 'string' && page_url.trim() ? page_url.trim() : 'Non rilevato',
-      receivedAt: new Date().toISOString()
+      receivedAt,
+      privacy_accepted: 1,
+      privacy_accepted_at: receivedAt,
+      privacy_policy_version: policyVersion
     };
 
     let d1Saved = false;
@@ -267,8 +311,10 @@ export async function onRequestPost(context) {
     if (env.DB) {
       try {
         await env.DB.prepare(
-          `INSERT INTO leads (name, email, phone, message, lang, page_url, status, source)
-           VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'new', 'website_contact_form')`
+          `INSERT INTO leads (
+             name, email, phone, message, lang, page_url, status, source,
+             privacy_accepted, privacy_accepted_at, privacy_policy_version
+           ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'new', 'website_contact_form', ?7, ?8, ?9)`
         )
           .bind(
             cleanData.name,
@@ -276,21 +322,58 @@ export async function onRequestPost(context) {
             cleanData.phone,
             cleanData.message,
             cleanData.lang,
-            cleanData.page_url
+            cleanData.page_url,
+            cleanData.privacy_accepted,
+            cleanData.privacy_accepted_at,
+            cleanData.privacy_policy_version
           )
           .run();
 
         d1Saved = true;
         console.log('[D1] Lead salvato con successo.');
       } catch (dbErr) {
-        console.error('[D1] Errore inserimento lead:', dbErr.message);
-        return jsonResponse(
-          {
-            success: false,
-            error: `Errore durante il salvataggio su database: ${dbErr.message || 'impossibile inserire il record'}`
-          },
-          500
-        );
+        const errMsg = String(dbErr && dbErr.message ? dbErr.message : '');
+        if (/no such column/i.test(errMsg)) {
+          console.warn(
+            '[D1] Colonne privacy non ancora migrate (eseguire db/migrations/001_add_privacy_consent.sql). Uso fallback in notes.'
+          );
+          try {
+            const consentNote = `GDPR privacy consent accepted at ${cleanData.privacy_accepted_at} (${cleanData.privacy_policy_version})`;
+            await env.DB.prepare(
+              `INSERT INTO leads (name, email, phone, message, lang, page_url, status, source, notes)
+               VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'new', 'website_contact_form', ?7)`
+            )
+              .bind(
+                cleanData.name,
+                cleanData.email,
+                cleanData.phone,
+                cleanData.message,
+                cleanData.lang,
+                cleanData.page_url,
+                consentNote
+              )
+              .run();
+            d1Saved = true;
+          } catch (fallbackErr) {
+            console.error('[D1] Errore fallback inserimento lead:', fallbackErr.message);
+            return jsonResponse(
+              {
+                success: false,
+                error: `Errore durante il salvataggio su database: ${fallbackErr.message || 'impossibile inserire il record'}`
+              },
+              500
+            );
+          }
+        } else {
+          console.error('[D1] Errore inserimento lead:', errMsg);
+          return jsonResponse(
+            {
+              success: false,
+              error: `Errore durante il salvataggio su database: ${errMsg || 'impossibile inserire il record'}`
+            },
+            500
+          );
+        }
       }
     } else {
       console.warn('[D1] Binding DB non configurato — salvataggio su database saltato.');
