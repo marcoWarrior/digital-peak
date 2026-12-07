@@ -14,11 +14,38 @@ const CORS_HEADERS = {
 
 const PRIVACY_POLICY_VERSION = '2026-01';
 
-const PRIVACY_ERRORS = {
-  it: 'È necessario accettare la Privacy Policy per inviare la richiesta.',
-  en: 'You must accept the Privacy Policy to submit your request.',
-  es: 'Es necesario aceptar la Política de Privacidad para enviar la solicitud.'
+const VALIDATION_ERRORS = {
+  it: {
+    name: 'Inserisci nome e cognome (almeno 2 caratteri).',
+    email: 'Inserisci un indirizzo email valido (es. nome@azienda.it).',
+    phone: 'Inserisci un numero di telefono valido (es. +39 333 123 4567).',
+    message: 'Il messaggio deve contenere almeno 5 caratteri.',
+    privacy: 'È necessario accettare la Privacy Policy per inviare la richiesta.'
+  },
+  en: {
+    name: 'Please enter your full name (at least 2 characters).',
+    email: 'Please enter a valid email address (e.g. name@company.com).',
+    phone: 'Please enter a valid phone number (e.g. +1 555 123 4567).',
+    message: 'Your message must be at least 5 characters long.',
+    privacy: 'You must accept the Privacy Policy to submit your request.'
+  },
+  es: {
+    name: 'Introduce tu nombre y apellido (al menos 2 caracteres).',
+    email: 'Introduce una dirección de correo válida (ej. nombre@empresa.es).',
+    phone: 'Introduce un número de teléfono válido (ej. +34 600 123 456).',
+    message: 'El mensaje debe tener al menos 5 caracteres.',
+    privacy: 'Es necesario aceptar la Política de Privacidad para enviar la solicitud.'
+  }
 };
+
+function isValidPhone(raw) {
+  if (typeof raw !== 'string') return false;
+  const trimmed = raw.trim();
+  if (!trimmed) return true;
+  if (!/^[+\d\s().-]{6,24}$/.test(trimmed)) return false;
+  const digits = (trimmed.match(/\d/g) || []).length;
+  return digits >= 7 && digits <= 15;
+}
 
 const THANKS_MESSAGES = {
   it: {
@@ -250,22 +277,30 @@ export async function onRequestPost(context) {
       ? lang.trim().toLowerCase()
       : 'it';
 
+    const errs = VALIDATION_ERRORS[normalizedLang] || VALIDATION_ERRORS.it;
+
     // ─── VALIDAZIONE ───
     if (!name || typeof name !== 'string' || name.trim().length < 2) {
       return jsonResponse(
-        { success: false, error: 'Il nome è obbligatorio.' },
+        { success: false, field: 'name', error: errs.name },
         400
       );
     }
     if (!email || typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       return jsonResponse(
-        { success: false, error: 'Inserire un indirizzo email valido.' },
+        { success: false, field: 'email', error: errs.email },
+        400
+      );
+    }
+    if (typeof phone === 'string' && phone.trim() && !isValidPhone(phone)) {
+      return jsonResponse(
+        { success: false, field: 'phone', error: errs.phone },
         400
       );
     }
     if (!message || typeof message !== 'string' || message.trim().length < 5) {
       return jsonResponse(
-        { success: false, error: 'Il messaggio deve contenere almeno 5 caratteri.' },
+        { success: false, field: 'message', error: errs.message },
         400
       );
     }
@@ -279,7 +314,7 @@ export async function onRequestPost(context) {
 
     if (!isPrivacyAccepted) {
       return jsonResponse(
-        { success: false, error: PRIVACY_ERRORS[normalizedLang] || PRIVACY_ERRORS.it },
+        { success: false, field: 'privacy', error: errs.privacy },
         400
       );
     }
